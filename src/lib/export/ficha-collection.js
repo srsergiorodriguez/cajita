@@ -30,7 +30,8 @@ export function fichaCollectionHtml(project, page, element, options) {
       .filter(Boolean)
       .map((asset) => ({
         src: options.assetHref(project, page, asset),
-        alt: record.alt || record.label
+        alt: record.alt || record.label,
+        fit: project.fichaSettings?.fit ?? 'contain'
       })),
     fields: fichaCardRows(project, record).map((row) => ({
       label: row.label,
@@ -44,7 +45,7 @@ export function fichaCollectionHtml(project, page, element, options) {
       .map(({ field }) => `data-ficha-field-${escapeHtml(field.key)}="${escapeHtml(filters[field.id] ?? '')}"`)
       .join(' ');
     return `<article class="ficha-archive-card" tabindex="0" role="button" data-ficha-open="${escapeHtml(record.id)}" data-ficha-card data-ficha-search="${escapeHtml(search)}" ${dataFilters}>
-      ${asset ? `<img class="ficha-archive-image" src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" />` : '<div class="ficha-archive-image ficha-archive-image--empty">ficha</div>'}
+      ${asset ? `<img class="ficha-archive-image" src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" style="object-fit:${project.fichaSettings?.fit ?? 'contain'}" />` : '<div class="ficha-archive-image ficha-archive-image--empty">ficha</div>'}
       <div class="ficha-archive-copy">
         ${config.showCode ? `<span class="ficha-archive-code">${escapeHtml(record.code)}</span>` : ''}
         <strong>${escapeHtml(record.label)}</strong>

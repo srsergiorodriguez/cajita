@@ -196,7 +196,7 @@ export function createProject({
     pages: [page],
     assets: {},
     fichaSchema: { fields: [] },
-    fichaSettings: { movable: false, showCode: true },
+    fichaSettings: { movable: false, showCode: true, fit: 'contain' },
     fichaStyle: { ...DEFAULT_FICHA_STYLE },
     fichas: {},
     redirects: [],

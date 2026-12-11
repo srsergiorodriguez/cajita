@@ -204,6 +204,7 @@ export const es = {
   'ficha.csvHint': 'Los códigos existentes, las columnas desconocidas y las URLs inválidas bloquean la importación.',
   'ficha.csvImported': 'Se importaron {count} fichas.',
   'ficha.csvEmpty': 'No se pudo leer el archivo.',
+  'ficha.fit': 'encaje de imagen',
   'ficha.movable': 'permitir mover las fichas en el sitio publicado',
   'ficha.movableHint': 'Las fichas se pueden arrastrar o mover con las flechas. Las posiciones se reinician al recargar; no se guardan.',
   'ficha.movableOn': 'Fichas móviles activadas.',

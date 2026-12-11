@@ -18,7 +18,7 @@ export const FICHA_DETAIL_SCRIPT = `(function(){
       body.textContent='';
       if(record.images&&record.images.length){
         var gallery=document.createElement('div');gallery.className='ficha-dialog-gallery';
-        record.images.forEach(function(image){var button=document.createElement('button');button.type='button';button.className='ficha-dialog-image';var img=document.createElement('img');img.src=image.src;img.alt=image.alt||'';img.loading='lazy';button.appendChild(img);button.addEventListener('click',function(){showImage(image.src,image.alt);});gallery.appendChild(button);});
+        record.images.forEach(function(image){var button=document.createElement('button');button.type='button';button.className='ficha-dialog-image';var img=document.createElement('img');img.src=image.src;img.alt=image.alt||'';img.loading='lazy';img.style.objectFit=image.fit||'cover';button.appendChild(img);button.addEventListener('click',function(){showImage(image.src,image.alt);});gallery.appendChild(button);});
         body.appendChild(gallery);
       }
       var code=document.createElement('p');code.className='ficha-dialog-code';code.textContent=record.code||'';body.appendChild(code);

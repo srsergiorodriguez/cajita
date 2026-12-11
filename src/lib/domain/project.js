@@ -920,6 +920,7 @@ export function migrateProject(raw) {
         fichaSettings: {
           movable: false,
           showCode: true,
+          fit: 'contain',
           ...(isObject(raw.fichaSettings) ? raw.fichaSettings : {})
         },
         fichaStyle: normaliseFichaStyle(

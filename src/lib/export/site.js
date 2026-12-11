@@ -432,7 +432,7 @@ function renderElement(element, project, page, options) {
     if (!record) return '';
     const asset = project.assets?.[record.assetId];
     const image = asset
-      ? `<img src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" />`
+      ? `<img src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" style="object-fit:${project.fichaSettings?.fit ?? 'contain'}" />`
       : `<div class="ficha-empty"><span>ficha</span><strong>${escapeHtml(record.label)}</strong></div>`;
     const rows = fichaCardRows(project, record)
       .map(({ field, label, value }) => {
@@ -452,7 +452,7 @@ function renderElement(element, project, page, options) {
         .filter((id, index, list) => list.indexOf(id) === index)
         .map((id) => project.assets?.[id])
         .filter(Boolean)
-        .map((asset) => ({ src: options.assetHref(project, page, asset), alt: record.alt || record.label })),
+        .map((asset) => ({ src: options.assetHref(project, page, asset), alt: record.alt || record.label, fit: project.fichaSettings?.fit ?? 'contain' })),
       fields: fichaCardRows(project, record).map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
     }];
     return `<details class="el el-ficha" style="${styleFor(element, stage)}" data-ficha-id="${escapeHtml(record.id)}" data-ficha-element="${escapeHtml(element.id)}" data-ficha-single><summary>${image}</summary><div class="meta-card ficha-card"><h2>${escapeHtml(record.label)}</h2>${project.fichaSettings?.showCode !== false ? `<p class="ficha-code">${escapeHtml(record.code)}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}<button type="button" class="ficha-detail-open" data-ficha-open="${escapeHtml(record.id)}">${project.locale === 'en' ? 'view ficha' : 'ver ficha'}</button></div><dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${project.locale === 'en' ? 'close' : 'cerrar'}">×</button><div data-ficha-body></div></div></dialog><script type="application/json" data-ficha-payload>${JSON.stringify(singlePayload).replace(/</g, '\\u003c')}</script></details>`;

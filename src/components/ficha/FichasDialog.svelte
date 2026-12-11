@@ -18,6 +18,7 @@
     saveFichaSchema,
     session,
     updateFichaStyle,
+    setFichaFit,
     setFichasMovable,
     updateFichaRecord
   } from '../../lib/state/project.svelte.js';
@@ -889,6 +890,15 @@
           <span>{t('ficha.movable')}</span>
         </label>
         <p class="hint">{t('ficha.movableHint')}</p>
+        <Select
+          label={t('ficha.fit')}
+          value={project?.fichaSettings?.fit ?? 'contain'}
+          options={[
+            { value: 'contain', label: t('image.contain') },
+            { value: 'cover', label: t('image.cover') }
+          ]}
+          onchange={setFichaFit}
+        />
       </div>
     </div>
   {:else if tab === 'style'}
@@ -1299,6 +1309,7 @@
                     <AssetThumb
                       asset={project.assets[record.assetId]}
                       projectId={project.id}
+                      fit={project.fichaSettings?.fit ?? 'contain'}
                     />
                   {:else}
                     <span class="record-thumb-empty"
@@ -1378,7 +1389,7 @@
                 {#each draft.assetIds as assetId (assetId)}
                   {#if project.assets[assetId]}
                     <div class="gallery-item">
-                      <AssetThumb asset={project.assets[assetId]} projectId={project.id} />
+                      <AssetThumb asset={project.assets[assetId]} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} />
                       <span>{project.assets[assetId].name}</span>
                       <button type="button" aria-label={t('common.delete')} onclick={() => removeGalleryAsset(assetId)}>
                         <Icon name="trash" size={12} />

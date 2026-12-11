@@ -537,6 +537,12 @@ export function saveFichaSchema(fields, { showCode } = {}) {
   });
 }
 
+export function setFichaFit(fit) {
+  return runCommand('ajustar encaje de fichas', (draft) => {
+    draft.fichaSettings = { ...(draft.fichaSettings ?? {}), fit: fit === 'cover' ? 'cover' : 'contain' };
+  });
+}
+
 export function setFichasMovable(movable) {
   return runCommand('ajustar fichas móviles', (draft) => {
     draft.fichaSettings.movable = Boolean(movable);

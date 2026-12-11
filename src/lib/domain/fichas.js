@@ -15,7 +15,7 @@ export function createFichaSchema() {
 }
 
 export function createFichaSettings() {
-  return { movable: false, showCode: true };
+  return { movable: false, showCode: true, fit: 'contain' };
 }
 
 export function defaultFichaValues(fields = []) {

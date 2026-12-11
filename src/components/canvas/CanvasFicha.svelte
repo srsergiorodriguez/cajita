@@ -3,7 +3,7 @@
   import FichaDetailDialog from '../ficha/FichaDetailDialog.svelte';
   import { t } from '../../lib/i18n/index.svelte.js';
 
-  let { projectId, project = null, record, asset, showCode = true } = $props();
+  let { projectId, project = null, record, asset, showCode = true, fit = 'contain' } = $props();
   let detailOpen = $state(false);
 </script>
 
@@ -11,7 +11,7 @@
   <CanvasAsset
     {projectId}
     assetId={asset.id}
-    fit="cover"
+    {fit}
     alt={record?.alt || record?.label || ''}
     pixelated={false}
   />

@@ -41,7 +41,7 @@
       {#each records as record (record.id)}
         <article class="collection-card">
           {#if assetFor(record)}
-            <div class="collection-image"><AssetThumb asset={assetFor(record)} projectId={project.id} /></div>
+            <div class="collection-image"><AssetThumb asset={assetFor(record)} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} /></div>
           {:else}
             <div class="collection-image collection-image--empty">ficha</div>
           {/if}
