@@ -47,6 +47,7 @@
 
   let settingsOpen = $state(false);
   let tutorialOpen = $state(false);
+  let viewportHeight = $state(0);
   let projectMenuOpen = $state(false);
   let previewOpen = $state(false);
   let publishOpen = $state(false);
@@ -195,6 +196,24 @@
       toast(error instanceof Error ? error.message : String(error), 'error');
     }
   }
+
+  $effect(() => {
+    const viewport = window.visualViewport;
+    const update = () => {
+      viewportHeight = Math.round(viewport?.height ?? window.innerHeight);
+    };
+    update();
+    viewport?.addEventListener('resize', update);
+    viewport?.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      viewport?.removeEventListener('resize', update);
+      viewport?.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  });
 </script>
 
 <svelte:head>
@@ -213,6 +232,7 @@
     class:left-collapsed={preferences.leftCollapsed}
     class:inspector-collapsed={preferences.inspectorCollapsed}
     class:strip-collapsed={preferences.stripCollapsed}
+    style:--app-height={viewportHeight ? `${viewportHeight}px` : null}
   >
     <TopBar
       onopensettings={() => (settingsOpen = true)}

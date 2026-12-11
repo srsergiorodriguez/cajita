@@ -3,7 +3,7 @@
   --right-active: var(--right-w);
   --strip-active: var(--strip-h);
   height: 100vh;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   display: grid;
   grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--strip-active);
