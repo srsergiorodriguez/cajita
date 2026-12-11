@@ -3,7 +3,7 @@
   import Icon from '../ui/Icon.svelte';
   import { maskClipPath } from '../../lib/domain/mask.js';
 
-  let { asset, projectId, mask = [], maskCurve = false, fit = 'contain' } = $props();
+  let { asset, projectId, mask = [], maskCurve = false, fit = 'contain', bare = false } = $props();
   const clip = $derived(maskClipPath(mask, maskCurve));
   let url = $state(null);
   let loadedKey = $state('');
@@ -39,6 +39,7 @@
   class="asset-thumb"
   class:has-image={Boolean(url)}
   class:has-mask={Boolean(clip)}
+  class:bare
   style:clip-path={clip || null}
   style:--asset-fit={fit}
 >
@@ -90,5 +91,9 @@
 
   .asset-thumb.has-image {
     border-color: var(--line);
+  }
+  .asset-thumb.bare {
+    border-color: transparent;
+    background: transparent;
   }
 </style>

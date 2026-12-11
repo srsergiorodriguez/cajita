@@ -55,7 +55,7 @@
           }}
         >
           {#if assetFor(record)}
-            <div class="collection-image"><AssetThumb asset={assetFor(record)} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} /></div>
+            <div class="collection-image"><AssetThumb asset={assetFor(record)} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} bare /></div>
           {:else}
             <div class="collection-image collection-image--empty">ficha</div>
           {/if}
@@ -165,7 +165,6 @@
     width: 100%;
     aspect-ratio: 1;
     overflow: hidden;
-    background: color-mix(in srgb, var(--ficha-bg) 70%, var(--ficha-ink));
   }
   .collection-image :global(.asset-thumb) {
     width: 100%;

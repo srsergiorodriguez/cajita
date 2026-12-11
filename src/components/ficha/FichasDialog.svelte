@@ -1326,6 +1326,7 @@
                       asset={project.assets[record.assetId]}
                       projectId={project.id}
                       fit={project.fichaSettings?.fit ?? 'contain'}
+                      bare
                     />
                   {:else}
                     <span class="record-thumb-empty"
@@ -1391,7 +1392,7 @@
 
           {#if currentAsset}
             <div class="image-preview">
-              <AssetThumb asset={currentAsset} projectId={project.id} />
+              <AssetThumb asset={currentAsset} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} bare />
               <span>{currentAsset.name}</span>
             </div>
           {:else}
@@ -1405,7 +1406,7 @@
                 {#each draft.assetIds as assetId (assetId)}
                   {#if project.assets[assetId]}
                     <div class="gallery-item">
-                      <AssetThumb asset={project.assets[assetId]} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} />
+                      <AssetThumb asset={project.assets[assetId]} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} bare />
                       <span>{project.assets[assetId].name}</span>
                       <button type="button" aria-label={t('common.delete')} onclick={() => removeGalleryAsset(assetId)}>
                         <Icon name="trash" size={12} />

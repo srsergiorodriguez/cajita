@@ -39,7 +39,7 @@
       <div class="gallery" class:single={gallery.length === 1}>
         {#each gallery as asset (asset.id)}
           <button type="button" class="gallery-button" onclick={() => { selectedImage = asset; imageOpen = true; }}>
-            <AssetThumb {asset} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} />
+            <AssetThumb {asset} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} bare />
           </button>
         {/each}
       </div>
