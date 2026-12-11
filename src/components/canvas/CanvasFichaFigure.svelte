@@ -38,13 +38,13 @@
 <style>
   .figure { display: flex; flex-direction: column; gap: 1cqw; width: 100%; height: 100%; padding: 1.4cqw; overflow: hidden; border: var(--ficha-border) solid var(--ficha-accent); border-radius: var(--ficha-radius); background: var(--ficha-bg); color: var(--ficha-ink); font-family: var(--ficha-body); }
   .title { margin: 0; font-family: var(--ficha-heading); font-size: clamp(12px, 2.4cqw, 24px); font-weight: 700; }
-  .bars { display: flex; flex-direction: column; gap: .5cqw; overflow: auto; min-height: 0; }
-  .row { display: grid; grid-template-columns: minmax(60px, 28%) 1fr auto; align-items: center; gap: .6cqw; font-size: clamp(8px, 1.3cqw, 13px); }
+  .bars { display: flex; flex-direction: column; flex: 1; justify-content: space-evenly; gap: .5cqw; overflow: auto; min-height: 0; }
+  .row { display: grid; grid-template-columns: minmax(60px, 28%) 1fr auto; align-items: center; gap: .6cqw; font-size: clamp(10px, 1.8cqw, 16px); }
   .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row i { display: block; height: 1.1cqw; min-height: 6px; background: color-mix(in srgb, currentColor 15%, transparent); }
+  .row i { display: block; height: clamp(8px, 1.6cqw, 16px); background: color-mix(in srgb, currentColor 15%, transparent); }
   .row i b { display: block; height: 100%; background: var(--ficha-accent); }
   .row em { font-style: normal; font-family: 'Space Mono', monospace; opacity: .7; }
-  .timeline { display: flex; align-items: end; gap: .5cqw; min-height: 0; height: 100%; overflow: auto; }
+  .timeline { display: flex; align-items: end; justify-content: space-evenly; gap: .5cqw; min-height: 0; height: 100%; overflow: auto; }
   .year { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .2cqw; min-width: 3cqw; height: 100%; font: 9px 'Space Mono', monospace; }
   .year span { width: 70%; min-height: 1px; background: var(--ficha-accent); }
   .year small { opacity: .65; }

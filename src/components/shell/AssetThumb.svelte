@@ -1,5 +1,5 @@
 <script>
-  import { thumbUrl } from '../../lib/state/asset-urls.svelte.js';
+  import { assetUrl, thumbUrl } from '../../lib/state/asset-urls.svelte.js';
   import Icon from '../ui/Icon.svelte';
   import { maskClipPath } from '../../lib/domain/mask.js';
 
@@ -19,6 +19,10 @@
 
     if (projectId && asset) {
       thumbUrl(projectId, asset.id)
+        .then((next) => {
+          if (next) return next;
+          return assetUrl(projectId, asset.id);
+        })
         .then((next) => {
           if (!cancelled && next) url = next;
         })

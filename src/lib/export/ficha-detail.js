@@ -11,7 +11,7 @@ export const FICHA_DETAIL_SCRIPT = `(function(){
       body.textContent='';
       if(record.images&&record.images.length){
         var gallery=document.createElement('div');gallery.className='ficha-dialog-gallery';
-        record.images.forEach(function(image){var img=document.createElement('img');img.src=image.src;img.alt=image.alt||'';img.loading='lazy';gallery.appendChild(img);});
+        record.images.forEach(function(image){var link=document.createElement('a');link.href=image.src;link.target='_blank';link.rel='noopener noreferrer';var img=document.createElement('img');img.src=image.src;img.alt=image.alt||'';img.loading='lazy';link.appendChild(img);gallery.appendChild(link);});
         body.appendChild(gallery);
       }
       var code=document.createElement('p');code.className='ficha-dialog-code';code.textContent=record.code||'';body.appendChild(code);

@@ -1,5 +1,6 @@
 <script>
   import AssetThumb from '../shell/AssetThumb.svelte';
+  import FichaImageDialog from './FichaImageDialog.svelte';
   import { fontStack } from '../../lib/domain/elements.js';
   import { fichaFields, fichaCardRows, isSafeFichaUrl } from '../../lib/domain/fichas.js';
   import { normaliseFichaStyle } from '../../lib/domain/ficha-style.js';
@@ -15,6 +16,8 @@
       ? fichaCardRows(project, record).filter((row) => row.field.visible !== false)
       : []
   );
+  let selectedImage = $state(null);
+  let imageOpen = $state(false);
   const gallery = $derived(
     record
       ? [record.assetId, ...(record.assetIds ?? [])]
@@ -35,7 +38,9 @@
     {#if gallery.length}
       <div class="gallery" class:single={gallery.length === 1}>
         {#each gallery as asset (asset.id)}
-          <AssetThumb {asset} projectId={project.id} />
+          <button type="button" class="gallery-button" onclick={() => { selectedImage = asset; imageOpen = true; }}>
+            <AssetThumb {asset} projectId={project.id} />
+          </button>
         {/each}
       </div>
     {/if}
@@ -56,6 +61,7 @@
       <p class="empty">{t('ficha.noFields')}</p>
     {/if}
   </article>
+  <FichaImageDialog bind:open={imageOpen} projectId={project?.id} asset={selectedImage} />
 {/if}
 
 <style>
@@ -75,6 +81,7 @@
   h2 { margin: 0; font-family: var(--ficha-heading); font-size: var(--text-xl); line-height: 1.05; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
   .gallery.single { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
+  .gallery-button { display: block; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
   .gallery :global(.asset-thumb) { width: 100%; aspect-ratio: 1; }
   dl { display: grid; grid-template-columns: minmax(100px, 0.35fr) minmax(0, 1fr); gap: var(--space-2) var(--space-3); margin: 0; }
   dt { color: var(--ficha-accent); font-size: var(--text-2xs); letter-spacing: 0.06em; text-transform: uppercase; }

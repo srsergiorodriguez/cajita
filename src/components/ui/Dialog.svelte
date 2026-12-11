@@ -55,6 +55,9 @@
 
 <style>
   dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
     width: min(560px, calc(100vw - 32px));
     max-height: min(720px, calc(100vh - 48px));
     max-height: min(720px, calc(100dvh - 48px));
