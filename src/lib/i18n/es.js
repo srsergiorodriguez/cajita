@@ -245,6 +245,7 @@ export const es = {
   'ficha.viewGrid': 'cuadrícula',
   'ficha.viewList': 'lista',
   'ficha.viewTable': 'tabla',
+  'ficha.collectionPageSize': 'fichas por página',
   'ficha.collectionColumns': 'columnas',
   'ficha.collectionSort': 'ordenar por',
   'ficha.collectionEmpty': 'texto sin resultados',

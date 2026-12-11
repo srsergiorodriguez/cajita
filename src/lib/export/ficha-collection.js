@@ -61,10 +61,11 @@ export function fichaCollectionHtml(project, page, element, options) {
       </div>`
     : '';
 
-  return `<div class="ficha-archive ficha-archive--${config.view}" data-ficha-collection style="--ficha-columns:${config.columns}">
+  return `<div class="ficha-archive ficha-archive--${config.view}" data-ficha-collection data-ficha-page-size="${config.pageSize}" style="--ficha-columns:${config.columns}">
     ${toolbar}
     <div class="ficha-archive-grid">${cards}</div>
     <p class="ficha-archive-empty" data-ficha-empty${records.length ? ' hidden' : ''}>${escapeHtml(emptyText)}</p>
+    <div class="ficha-archive-pager" data-ficha-pager><button type="button" data-ficha-prev aria-label="${escapeHtml(es ? 'anterior' : 'previous')}">←</button><span data-ficha-page-status></span><button type="button" data-ficha-next aria-label="${escapeHtml(es ? 'siguiente' : 'next')}">→</button></div>
     <dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${escapeHtml(es ? 'cerrar' : 'close')}">×</button><div data-ficha-body></div></div></dialog>
     <script type="application/json" data-ficha-payload>${JSON.stringify(detailPayload).replace(/</g, '\\u003c')}</script>
   </div>`;

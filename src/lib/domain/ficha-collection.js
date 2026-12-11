@@ -3,6 +3,7 @@ import { fichaCardRows } from './fichas.js';
 export const DEFAULT_FICHA_COLLECTION = Object.freeze({
   search: true,
   columns: 3,
+  pageSize: 12,
   showCode: true,
   view: 'grid',
   sort: 'code',
@@ -15,6 +16,7 @@ export function normaliseFichaCollection(raw = {}) {
   return {
     search: raw.search !== false,
     columns: Math.max(1, Math.min(6, Math.round(Number(raw.columns) || 3))),
+    pageSize: Math.max(1, Math.min(100, Math.round(Number(raw.pageSize) || 12))),
     showCode: raw.showCode !== false,
     view: ['grid', 'list', 'table'].includes(raw.view) ? raw.view : 'grid',
     sort: raw.sort === 'label' ? 'label' : 'code',

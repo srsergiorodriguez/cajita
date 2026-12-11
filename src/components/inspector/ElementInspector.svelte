@@ -484,6 +484,14 @@
         onchange={(value) => setCollection({ view: value })}
       />
       <Field
+        label={t('ficha.collectionPageSize')}
+        type="number"
+        min="1"
+        max="100"
+        value={collection.pageSize ?? 12}
+        oninput={(event) => setCollection({ pageSize: Number(event.currentTarget.value) })}
+      />
+      <Field
         label={t('ficha.collectionColumns')}
         type="number"
         min="1"

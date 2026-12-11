@@ -242,6 +242,7 @@ export const en = {
   'ficha.viewGrid': 'grid',
   'ficha.viewList': 'list',
   'ficha.viewTable': 'table',
+  'ficha.collectionPageSize': 'items per page',
   'ficha.collectionColumns': 'columns',
   'ficha.collectionSort': 'sort by',
   'ficha.collectionEmpty': 'empty-state text',
