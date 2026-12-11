@@ -1,4 +1,5 @@
 import { fichaCollectionView } from '../domain/ficha-collection.js';
+import { fichaCardRows } from '../domain/fichas.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -18,12 +19,31 @@ export function fichaCollectionHtml(project, page, element, options) {
   const countLabel = es ? 'fichas' : 'fichas';
   const emptyText = config.emptyText.trim() || (es ? 'No hay fichas que coincidan.' : 'No fichas match.');
 
+  const detailPayload = records.map((record) => ({
+    id: record.id,
+    code: record.code,
+    label: record.label,
+    images: [record.assetId, ...(record.assetIds ?? [])]
+      .filter(Boolean)
+      .filter((id, index, list) => list.indexOf(id) === index)
+      .map((id) => project.assets?.[id])
+      .filter(Boolean)
+      .map((asset) => ({
+        src: options.assetHref(project, page, asset),
+        alt: record.alt || record.label
+      })),
+    fields: fichaCardRows(project, record).map((row) => ({
+      label: row.label,
+      value: row.value,
+      type: row.field.type
+    }))
+  }));
   const cards = view.cards.map(({ record, rows, search, filters }) => {
     const asset = project.assets?.[record.assetId];
     const dataFilters = filtered
       .map(({ field }) => `data-ficha-field-${escapeHtml(field.key)}="${escapeHtml(filters[field.id] ?? '')}"`)
       .join(' ');
-    return `<article class="ficha-archive-card" data-ficha-card data-ficha-search="${escapeHtml(search)}" ${dataFilters}>
+    return `<article class="ficha-archive-card" tabindex="0" role="button" data-ficha-open="${escapeHtml(record.id)}" data-ficha-card data-ficha-search="${escapeHtml(search)}" ${dataFilters}>
       ${asset ? `<img class="ficha-archive-image" src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" />` : '<div class="ficha-archive-image ficha-archive-image--empty">ficha</div>'}
       <div class="ficha-archive-copy">
         ${config.showCode ? `<span class="ficha-archive-code">${escapeHtml(record.code)}</span>` : ''}
@@ -45,5 +65,7 @@ export function fichaCollectionHtml(project, page, element, options) {
     ${toolbar}
     <div class="ficha-archive-grid">${cards}</div>
     <p class="ficha-archive-empty" data-ficha-empty${records.length ? ' hidden' : ''}>${escapeHtml(emptyText)}</p>
+    <dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${escapeHtml(es ? 'cerrar' : 'close')}">×</button><div data-ficha-body></div></div></dialog>
+    <script type="application/json" data-ficha-payload>${JSON.stringify(detailPayload).replace(/</g, '\\u003c')}</script>
   </div>`;
 }

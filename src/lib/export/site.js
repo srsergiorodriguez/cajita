@@ -226,6 +226,19 @@ ${preview ? `body.preview .stage{width:calc(100vw * var(--preview-zoom, 1)); max
 .ficha-archive-copy dt{font:1cqw 'Space Mono',monospace;text-transform:uppercase;letter-spacing:.06em;opacity:.6;}
 .ficha-archive-copy dd{margin:0;font:1.1cqw 'Space Mono',monospace;line-height:1.3;overflow-wrap:anywhere;}
 .ficha-archive-empty{margin:auto;padding:2cqw;font:1.4cqw 'Space Mono',monospace;text-align:center;opacity:.65;}
+.ficha-dialog{border:var(--ficha-border) solid var(--ficha-accent);background:var(--ficha-bg);color:var(--ficha-ink);padding:0;max-width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px);}
+.ficha-dialog::backdrop{background:rgba(0,0,0,.55);}
+.ficha-dialog-card{position:relative;max-height:calc(100vh - 34px);overflow:auto;padding:24px;}
+.ficha-dialog-close{position:absolute;right:8px;top:8px;z-index:1;width:28px;height:28px;border:1px solid var(--ficha-accent);background:var(--ficha-bg);color:var(--ficha-ink);font:18px/1 'Space Mono',monospace;cursor:pointer;}
+.ficha-dialog-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px;}
+.ficha-dialog-gallery img{display:block;width:100%;aspect-ratio:1;object-fit:cover;}
+.ficha-dialog-code{margin:0 0 4px;font:10px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.65;}
+.ficha-dialog h2{margin:0 0 18px;font-family:var(--ficha-heading);font-size:30px;line-height:1.05;}
+.ficha-dialog dl{display:grid;grid-template-columns:minmax(90px,.3fr) minmax(0,1fr);gap:8px 14px;margin:0;}
+.ficha-dialog dt{font:10px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.65;}
+.ficha-dialog dd{margin:0;font:13px/1.4 'Space Mono',monospace;overflow-wrap:anywhere;}
+.ficha-dialog dd a{color:var(--ficha-accent);}
+@media print{.ficha-dialog{display:none!important;}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 a:focus-visible,summary:focus-visible,video:focus-visible,audio:focus-visible{outline:3px solid ${theme.accent ?? '#2e5a88'};outline-offset:3px;}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;}.el-link{transition:none;filter:none;}}

@@ -5,6 +5,7 @@ import { platform } from '../platform/index.js';
 import { FICHA_MOVE_SCRIPT } from './ficha-move.js';
 import { AUDIO_PLAYER_SCRIPT } from './audio-player.js';
 import { FICHA_FILTER_SCRIPT } from './ficha-filter.js';
+import { FICHA_DETAIL_SCRIPT } from './ficha-detail.js';
 import { COMPOSITION_SCRIPT } from './composition-script.js';
 
 export const PREVIEW_SCRIPT = `
@@ -76,7 +77,7 @@ export async function buildPreview(project, { print = false, drawingImages = nul
     preview: true,
     print,
     inlineCss: true,
-    inlineScript: `${PREVIEW_SCRIPT}\n${AUDIO_PLAYER_SCRIPT}\n${FICHA_FILTER_SCRIPT}\n${COMPOSITION_SCRIPT}${project.fichaSettings?.movable ? `\n${FICHA_MOVE_SCRIPT}` : ''}`,
+    inlineScript: `${PREVIEW_SCRIPT}\n${AUDIO_PLAYER_SCRIPT}\n${FICHA_FILTER_SCRIPT}\n${FICHA_DETAIL_SCRIPT}\n${COMPOSITION_SCRIPT}${project.fichaSettings?.movable ? `\n${FICHA_MOVE_SCRIPT}` : ''}`,
     fontFaces: faces
   });
 

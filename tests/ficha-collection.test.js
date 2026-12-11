@@ -77,6 +77,9 @@ describe('ficha collection', () => {
     expect(html).toContain('data-ficha-search');
     expect(html).toContain('data-ficha-filter="autor"');
     expect(html).toContain('data-ficha-card');
+    expect(html).toContain('data-ficha-open="f_2"');
+    expect(html).toContain('data-ficha-dialog');
+    expect(html).toContain('data-ficha-payload');
     expect(html).toContain('data-ficha-field-autor="ana"');
     expect(html).toContain('data-ficha-search="obj-002 bosque ana 2024"');
     expect(html).toContain('--ficha-columns:2');
