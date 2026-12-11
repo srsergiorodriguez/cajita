@@ -61,7 +61,7 @@ export function fichaCollectionHtml(project, page, element, options) {
       </div>`
     : '';
 
-  return `<div class="ficha-archive" data-ficha-collection style="--ficha-columns:${config.columns}">
+  return `<div class="ficha-archive ficha-archive--${config.view}" data-ficha-collection style="--ficha-columns:${config.columns}">
     ${toolbar}
     <div class="ficha-archive-grid">${cards}</div>
     <p class="ficha-archive-empty" data-ficha-empty${records.length ? ' hidden' : ''}>${escapeHtml(emptyText)}</p>

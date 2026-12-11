@@ -68,7 +68,7 @@ describe('ficha collection', () => {
     const element = createElement('fichaCollection', {
       project,
       page: project.pages[0],
-      collection: { filterFieldIds: ['fld_author'], columns: 2 }
+      collection: { filterFieldIds: ['fld_author'], columns: 2, view: 'list' }
     });
     project.pages[0].elements.push(element);
     const site = buildSite(project);
@@ -83,5 +83,6 @@ describe('ficha collection', () => {
     expect(html).toContain('data-ficha-field-autor="ana"');
     expect(html).toContain('data-ficha-search="obj-002 bosque ana 2024"');
     expect(html).toContain('--ficha-columns:2');
+    expect(html).toContain('ficha-archive--list');
   });
 });

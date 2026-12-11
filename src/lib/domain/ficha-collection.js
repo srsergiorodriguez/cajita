@@ -4,6 +4,7 @@ export const DEFAULT_FICHA_COLLECTION = Object.freeze({
   search: true,
   columns: 3,
   showCode: true,
+  view: 'grid',
   sort: 'code',
   filterFieldIds: [],
   emptyText: ''
@@ -15,6 +16,7 @@ export function normaliseFichaCollection(raw = {}) {
     search: raw.search !== false,
     columns: Math.max(1, Math.min(6, Math.round(Number(raw.columns) || 3))),
     showCode: raw.showCode !== false,
+    view: ['grid', 'list', 'table'].includes(raw.view) ? raw.view : 'grid',
     sort: raw.sort === 'label' ? 'label' : 'code',
     filterFieldIds: Array.isArray(raw.filterFieldIds)
       ? [...new Set(raw.filterFieldIds.filter((id) => typeof id === 'string'))].slice(0, 8)

@@ -473,6 +473,16 @@
         />
         <span>{t('ficha.collectionCode')}</span>
       </label>
+      <Select
+        label={t('ficha.collectionView')}
+        value={collection.view ?? 'grid'}
+        options={[
+          { value: 'grid', label: t('ficha.viewGrid') },
+          { value: 'list', label: t('ficha.viewList') },
+          { value: 'table', label: t('ficha.viewTable') }
+        ]}
+        onchange={(value) => setCollection({ view: value })}
+      />
       <Field
         label={t('ficha.collectionColumns')}
         type="number"

@@ -26,7 +26,7 @@
   }
 </script>
 
-<div class="ficha-collection-preview" style={vars}>
+<div class="ficha-collection-preview ficha-collection-preview--{config.view}" style={vars}>
   {#if config.search || fields.length}
     <div class="collection-toolbar">
       {#if config.search}<span class="search-preview">{t('ficha.collectionSearchPlaceholder')}</span>{/if}
@@ -126,6 +126,12 @@
     font: 1.1cqw 'Space Mono', monospace;
     opacity: 0.7;
   }
+  .ficha-collection-preview--list .collection-grid,
+  .ficha-collection-preview--table .collection-grid { grid-template-columns: minmax(0, 1fr); }
+  .ficha-collection-preview--list .collection-card,
+  .ficha-collection-preview--table .collection-card { flex-direction: row; align-items: stretch; }
+  .ficha-collection-preview--list .collection-image,
+  .ficha-collection-preview--table .collection-image { width: 22%; flex: 0 0 22%; }
   .collection-grid {
     display: grid;
     grid-template-columns: repeat(var(--ficha-columns, 3), minmax(0, 1fr));
