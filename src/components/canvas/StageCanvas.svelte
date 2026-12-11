@@ -651,6 +651,7 @@
               {:else if element.type === 'ficha'}
                 <CanvasFicha
                   projectId={session.project.id}
+                  project={session.project}
                   record={session.project.fichas?.[element.fichaId]}
                   asset={session.project.assets?.[
                     session.project.fichas?.[element.fichaId]?.assetId

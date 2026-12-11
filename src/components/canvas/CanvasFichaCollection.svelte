@@ -3,8 +3,12 @@
   import { fontStack } from '../../lib/domain/elements.js';
   import { t } from '../../lib/i18n/index.svelte.js';
   import { fichaCollectionView } from '../../lib/domain/ficha-collection.js';
+  import FichaDetailDialog from '../ficha/FichaDetailDialog.svelte';
+  import Icon from '../ui/Icon.svelte';
 
   let { project, element } = $props();
+  let detailRecord = $state(null);
+  let detailRecordOpen = $state(false);
   const view = $derived(fichaCollectionView(project, element.collection));
   const config = $derived(view.config);
   const fields = $derived(view.fields);
@@ -44,6 +48,13 @@
           <div class="collection-copy">
             {#if config.showCode}<span class="collection-code">{record.code}</span>{/if}
             <strong>{record.label}</strong>
+            <button
+              type="button"
+              class="collection-detail"
+              aria-label={t('ficha.viewDetail')}
+              onpointerdown={(event) => event.stopPropagation()}
+              onclick={(event) => { event.stopPropagation(); detailRecord = record; detailRecordOpen = true; }}
+            >{t('ficha.viewDetail')}</button>
             {#if rows(record).length}
               <dl>
                 {#each rows(record) as row (row.field.id)}
@@ -60,6 +71,9 @@
     <p class="collection-empty">{config.emptyText || t('ficha.collectionEmptyDefault')}</p>
   {/if}
 </div>
+{#if detailRecord}
+  <FichaDetailDialog bind:open={detailRecordOpen} project={project} record={detailRecord} />
+{/if}
 
 <style>
   .ficha-collection-preview {
@@ -160,6 +174,7 @@
     text-transform: uppercase;
     opacity: 0.65;
   }
+  .collection-detail { align-self: flex-start; padding: 2px 5px; border: 1px solid var(--ficha-accent); background: transparent; color: var(--ficha-ink); font: 1cqw 'Space Mono', monospace; cursor: pointer; pointer-events: auto; }
   .collection-copy strong {
     font-family: var(--ficha-heading);
     font-size: 1.7cqw;

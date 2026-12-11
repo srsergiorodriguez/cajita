@@ -1,7 +1,10 @@
 <script>
   import CanvasAsset from './CanvasAsset.svelte';
+  import FichaDetailDialog from '../ficha/FichaDetailDialog.svelte';
+  import { t } from '../../lib/i18n/index.svelte.js';
 
-  let { projectId, record, asset, showCode = true } = $props();
+  let { projectId, project = null, record, asset, showCode = true } = $props();
+  let detailOpen = $state(false);
 </script>
 
 {#if asset}
@@ -22,6 +25,18 @@
 {#if showCode && record?.code}
   <span class="ficha-badge">{record.code}</span>
 {/if}
+
+{#if record}
+  <button
+    type="button"
+    class="ficha-detail-button"
+    aria-label={t('ficha.viewDetail')}
+    onpointerdown={(event) => event.stopPropagation()}
+    onclick={(event) => { event.stopPropagation(); detailOpen = true; }}
+  >{t('ficha.viewDetail')}</button>
+{/if}
+
+<FichaDetailDialog bind:open={detailOpen} {project} {record} />
 
 <style>
   .ficha-empty {
@@ -49,6 +64,19 @@
     font-family: var(--font-wordmark);
     font-size: var(--text-lg);
     line-height: 1.05;
+  }
+
+  .ficha-detail-button {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    padding: 2px 5px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-3xs);
+    cursor: pointer;
   }
 
   .ficha-badge {
