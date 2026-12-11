@@ -13,6 +13,8 @@
   const config = $derived(view.config);
   const fields = $derived(view.fields);
   const records = $derived(view.records);
+  const pageRecords = $derived(records.slice(0, config.pageSize));
+  const pages = $derived(Math.max(1, Math.ceil(records.length / config.pageSize)));
   const cardRows = $derived(new Map(view.cards.map((card) => [card.record.id, card.rows])));
   const style = $derived(project?.fichaStyle ?? {});
   const vars = $derived(
@@ -38,8 +40,20 @@
   {/if}
   {#if records.length}
     <div class="collection-grid">
-      {#each records as record (record.id)}
-        <article class="collection-card">
+      {#each pageRecords as record (record.id)}
+        <div
+          class="collection-card"
+          role="button"
+          tabindex="0"
+          onclick={(event) => { event.stopPropagation(); detailRecord = record; detailRecordOpen = true; }}
+          onkeydown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              detailRecord = record;
+              detailRecordOpen = true;
+            }
+          }}
+        >
           {#if assetFor(record)}
             <div class="collection-image"><AssetThumb asset={assetFor(record)} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} /></div>
           {:else}
@@ -48,13 +62,6 @@
           <div class="collection-copy">
             {#if config.showCode}<span class="collection-code">{record.code}</span>{/if}
             <strong>{record.label}</strong>
-            <button
-              type="button"
-              class="collection-detail"
-              aria-label={t('ficha.viewDetail')}
-              onpointerdown={(event) => event.stopPropagation()}
-              onclick={(event) => { event.stopPropagation(); detailRecord = record; detailRecordOpen = true; }}
-            >{t('ficha.viewDetail')}</button>
             {#if rows(record).length}
               <dl>
                 {#each rows(record) as row (row.field.id)}
@@ -64,11 +71,14 @@
               </dl>
             {/if}
           </div>
-        </article>
+        </div>
       {/each}
     </div>
   {:else}
     <p class="collection-empty">{config.emptyText || t('ficha.collectionEmptyDefault')}</p>
+  {/if}
+  {#if pages > 1}
+    <div class="collection-pager"><span>{t('ficha.pageStatus', { page: 1, pages })}</span></div>
   {/if}
 </div>
 {#if detailRecord}
@@ -141,6 +151,8 @@
     min-height: 0;
   }
   .collection-card {
+    pointer-events: auto;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -180,7 +192,7 @@
     text-transform: uppercase;
     opacity: 0.65;
   }
-  .collection-detail { align-self: flex-start; padding: 2px 5px; border: 1px solid var(--ficha-accent); background: transparent; color: var(--ficha-ink); font: 1cqw 'Space Mono', monospace; cursor: pointer; pointer-events: auto; }
+  .collection-pager { display: flex; justify-content: flex-end; font: 1cqw 'Space Mono', monospace; opacity: .65; }
   .collection-copy strong {
     font-family: var(--ficha-heading);
     font-size: 1.7cqw;
