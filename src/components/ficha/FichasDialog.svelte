@@ -41,6 +41,7 @@
   } from '../../lib/domain/ficha-csv.js';
   import {
     activePage,
+    addFichaFigure,
     importFichaRecords,
     importMedia,
     placeFichasGrid
@@ -657,6 +658,16 @@
     draft = { ...draft, assetIds: (draft.assetIds ?? []).filter((id) => id !== assetId) };
   }
 
+  function insertFigure() {
+    try {
+      addFichaFigure();
+      open = false;
+      toast(t('ficha.figureInserted'), 'success');
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+  }
+
   function insertCollection() {
     error = '';
     try {
@@ -1238,6 +1249,9 @@
           </Button>
           <Button size="sm" variant="secondary" onclick={insertCollection}>
             {t('ficha.collectionInsert')}
+          </Button>
+          <Button size="sm" variant="secondary" onclick={insertFigure}>
+            {t('ficha.figureInsert')}
           </Button>
           <div class="csv-url">
             <input

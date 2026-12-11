@@ -46,6 +46,7 @@
     if (element.type === 'shape') return 'shape';
     if (element.type === 'ficha') return 'archive';
     if (element.type === 'fichaCollection') return 'archive';
+    if (element.type === 'fichaFigure') return 'chart';
     if (element.type === 'drawing') return 'pencil';
     if (element.type === 'composition') return element.composition?.preset === 'animation' ? 'play' : 'button';
     if (element.type === 'html') return 'code';

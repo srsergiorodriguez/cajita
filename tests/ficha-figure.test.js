@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { createProject } from '../src/lib/domain/model.js';
+import { createFichaField, createFichaRecord } from '../src/lib/domain/fichas.js';
+import { fichaFigureData } from '../src/lib/domain/ficha-figure.js';
+import { fichaFigureHtml } from '../src/lib/export/ficha-figure.js';
+
+function fixture() {
+  const project = createProject({ title: 'Figuras' });
+  project.fichaSchema.fields = [
+    createFichaField({ id: 'fld_author', label: 'Autor', key: 'autor' }),
+    createFichaField({ id: 'fld_year', label: 'Año', key: 'anio', type: 'date' })
+  ];
+  project.fichas.f1 = createFichaRecord({
+    id: 'f1', code: 'A', label: 'A', values: { fld_author: 'Ana', fld_year: '2024' }
+  });
+  project.fichas.f2 = createFichaRecord({
+    id: 'f2', code: 'B', label: 'B', values: { fld_author: 'Ana', fld_year: '2024' }
+  });
+  project.fichas.f3 = createFichaRecord({
+    id: 'f3', code: 'C', label: 'C', values: { fld_author: 'Bea', fld_year: '2025' }
+  });
+  return project;
+}
+
+describe('ficha figures', () => {
+  it('builds bar counts and timeline years', () => {
+    const project = fixture();
+    const bars = fichaFigureData(project, { kind: 'bar', fieldId: 'fld_author' });
+    expect(bars.bars).toEqual([
+      { label: 'Ana', count: 2, width: 100 },
+      { label: 'Bea', count: 1, width: 50 }
+    ]);
+    const years = fichaFigureData(project, { kind: 'timeline', fieldId: 'fld_year' });
+    expect(years.years).toEqual([
+      { year: '2024', count: 2 },
+      { year: '2025', count: 1 }
+    ]);
+  });
+
+  it('exports figure markup', () => {
+    const project = fixture();
+    const html = fichaFigureHtml(project, { figure: { kind: 'bar', fieldId: 'fld_author' } });
+    expect(html).toContain('ficha-figure');
+    expect(html).toContain('Ana');
+    expect(html).toContain('100%');
+  });
+});

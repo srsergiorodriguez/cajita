@@ -543,6 +543,10 @@ export function setFichasMovable(movable) {
   });
 }
 
+export function addFichaFigure(figure = {}) {
+  return addElement('fichaFigure', { figure });
+}
+
 export function addFichaElement(fichaId) {
   const record = session.project?.fichas?.[fichaId];
   if (!record) throw new Error('La ficha no existe.');

@@ -6,6 +6,7 @@
   import CanvasEmbed from './CanvasEmbed.svelte';
   import CanvasHtml from './CanvasHtml.svelte';
   import CanvasFichaCollection from './CanvasFichaCollection.svelte';
+  import CanvasFichaFigure from './CanvasFichaFigure.svelte';
   import CompositionPreview from './CompositionPreview.svelte';
   import ShapeArt from './ShapeArt.svelte';
   import CanvasFicha from './CanvasFicha.svelte';
@@ -648,6 +649,8 @@
                 />
               {:else if element.type === 'fichaCollection'}
                 <CanvasFichaCollection project={session.project} {element} />
+              {:else if element.type === 'fichaFigure'}
+                <CanvasFichaFigure project={session.project} {element} />
               {:else if element.type === 'ficha'}
                 <CanvasFicha
                   projectId={session.project.id}

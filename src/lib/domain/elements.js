@@ -2,6 +2,7 @@ import { createId } from './model.js';
 import { fontFamily } from './fonts.js';
 import { shapeLabel } from './shapes.js';
 import { DEFAULT_FICHA_COLLECTION, normaliseFichaCollection } from './ficha-collection.js';
+import { DEFAULT_FICHA_FIGURE, normaliseFichaFigure } from './ficha-figure.js';
 import { createComposition, normaliseComposition } from './composition.js';
 
 /**
@@ -228,6 +229,11 @@ export function defaultFrame(stage, type = 'text', index = 0) {
       rotation: 0
     };
   }
+  if (type === 'fichaFigure') {
+    const w = Math.min(560, stage.width * 0.58);
+    const h = Math.min(360, stage.height * 0.46);
+    return { x: (stage.width - w) / 2 + offset, y: (stage.height - h) / 2 + offset, w, h, rotation: 0 };
+  }
   if (type === 'fichaCollection') {
     const w = Math.min(920, stage.width * 0.78);
     const h = Math.min(620, stage.height * 0.72);
@@ -361,6 +367,7 @@ export function createElement(type, options = {}) {
     fichaId = '',
     drawingId = '',
     collection = DEFAULT_FICHA_COLLECTION,
+    figure = DEFAULT_FICHA_FIGURE,
     composition = null,
     compositionPreset = 'blank',
     compositionLabel = '',
@@ -461,6 +468,14 @@ export function createElement(type, options = {}) {
       ...base,
       type: 'fichaCollection',
       collection: normaliseFichaCollection(collection)
+    };
+  }
+
+  if (type === 'fichaFigure') {
+    return {
+      ...base,
+      type: 'fichaFigure',
+      figure: normaliseFichaFigure(figure)
     };
   }
 

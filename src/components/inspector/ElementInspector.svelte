@@ -511,6 +511,32 @@
     </Section>
   {/if}
 
+  {#if element.type === 'fichaFigure'}
+    <Section label={t('ficha.figure')}>
+      <Select
+        label={t('ficha.figureKind')}
+        value={element.figure?.kind ?? 'bar'}
+        options={[
+          { value: 'bar', label: t('ficha.figureBar') },
+          { value: 'timeline', label: t('ficha.figureTimeline') }
+        ]}
+        onchange={(kind) => setField('figure', { ...(element.figure ?? {}), kind })}
+      />
+      <Select
+        label={t('ficha.figureField')}
+        value={element.figure?.fieldId ?? ''}
+        options={[
+          { value: '', label: t('ficha.figureChooseField') },
+          ...fichaFields(session.project).map((field) => ({ value: field.id, label: field.label || field.key }))
+        ]}
+        onchange={(fieldId) => setField('figure', { ...(element.figure ?? {}), fieldId })}
+      />
+      {#if element.figure?.kind !== 'timeline'}
+        <Field label={t('ficha.figureTop')} type="number" min="1" max="30" value={element.figure?.top ?? 8} oninput={(event) => setField('figure', { ...(element.figure ?? {}), top: Number(event.currentTarget.value) })} />
+      {/if}
+    </Section>
+  {/if}
+
   {#if element.type === 'shape'}
     <Section label={t('shape.title')}>
       <ShapeFields

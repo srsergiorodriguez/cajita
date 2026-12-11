@@ -30,6 +30,7 @@ const ELEMENT_TYPES = new Set([
   'shape',
   'ficha',
   'fichaCollection',
+  'fichaFigure',
   'composition'
 ]);
 const PAIRINGS = new Set(['editorial', 'poster', 'technical', 'slab']);
