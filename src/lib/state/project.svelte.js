@@ -505,6 +505,7 @@ export function saveFichaSchema(fields, { showCode } = {}) {
       key: field.key.trim(),
       type: field.type,
       required: Boolean(field.required),
+      description: String(field.description ?? '').trim(),
       aliases: (field.aliases ?? [])
         .map((alias) => String(alias).trim())
         .filter(Boolean),

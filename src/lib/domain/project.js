@@ -804,6 +804,10 @@ export function validateProject(project) {
           }
           if (field.type === 'url' && text && !isSafeFichaUrl(text)) {
             push(errors, `${path}.values.${field.id}`, 'must be an http(s) URL');
+          } else if (field.type === 'number' && text && !Number.isFinite(Number(text))) {
+            push(errors, `${path}.values.${field.id}`, 'must be a number');
+          } else if (field.type === 'date' && text && Number.isNaN(Date.parse(text))) {
+            push(errors, `${path}.values.${field.id}`, 'must be a date');
           }
           if (text.length > FICHA_LIMITS.textLength) {
             push(errors, `${path}.values.${field.id}`, 'is too long');

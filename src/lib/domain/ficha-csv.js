@@ -1,4 +1,4 @@
-import { fichaFields, isSafeFichaUrl } from './fichas.js';
+import { fichaFields, fichaValueError } from './fichas.js';
 import { parseCsv, toCsv } from './csv.js';
 
 const STRUCTURAL = ['code', 'label', 'image', 'images'];
@@ -205,12 +205,17 @@ export function validateFichaCsv(project, text, { mode = 'create' } = {}) {
           message: `El campo «${field.label || field.key}» es obligatorio.`
         });
       }
-      if (field.type === 'url' && value && !isSafeFichaUrl(value)) {
+      const valueError = fichaValueError(field, value);
+      if (valueError === 'url') {
         errors.push({
           line,
           column: field.key,
           message: `«${value}» no es una URL http(s) válida.`
         });
+      } else if (valueError === 'number') {
+        errors.push({ line, column: field.key, message: `«${value}» no es un número válido.` });
+      } else if (valueError === 'date') {
+        errors.push({ line, column: field.key, message: `«${value}» no es una fecha válida.` });
       }
       values[field.id] = value;
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../src/lib/domain/model.js';
-import { createFichaField } from '../src/lib/domain/fichas.js';
+import { createFichaField, isValidFichaDate, isValidFichaNumber } from '../src/lib/domain/fichas.js';
 import { parseCsv, toCsv } from '../src/lib/domain/csv.js';
 import {
   fichaCsvErrorReport,
@@ -75,6 +75,24 @@ describe('ficha CSV', () => {
     );
     expect(report.errors).toEqual([]);
     expect(report.rows[0].values.fld_author).toBe('Ana');
+  });
+
+  it('validates number and date fields', () => {
+    const project = fixture();
+    project.fichaSchema.fields.push(
+      createFichaField({ id: 'fld_number', label: 'Cantidad', key: 'cantidad', type: 'number' }),
+      createFichaField({ id: 'fld_date', label: 'Fecha', key: 'fecha', type: 'date' })
+    );
+    const report = validateFichaCsv(
+      project,
+      'code,label,autor,cantidad,fecha\nOBJ-001,Uno,Ana,12,2024\nOBJ-002,Dos,Ana,muchas,ayer\n'
+    );
+    expect(report.rows[0].values.fld_number).toBe('12');
+    expect(report.errors.some((error) => error.column === 'cantidad')).toBe(true);
+    expect(report.errors.some((error) => error.column === 'fecha')).toBe(true);
+    expect(isValidFichaNumber('12.5')).toBe(true);
+    expect(isValidFichaDate('2024')).toBe(true);
+    expect(isValidFichaDate('2024-05-12')).toBe(true);
   });
 
   it('blocks unknown headers and duplicate codes', () => {

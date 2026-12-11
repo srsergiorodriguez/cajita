@@ -1,6 +1,6 @@
 import { createId } from './model.js';
 
-export const FICHA_FIELD_TYPES = Object.freeze(['text', 'longtext', 'url']);
+export const FICHA_FIELD_TYPES = Object.freeze(['text', 'longtext', 'url', 'number', 'date']);
 
 export const FICHA_LIMITS = Object.freeze({
   fields: 40,
@@ -28,6 +28,7 @@ export function createFichaField({
   key = '',
   type = 'text',
   required = false,
+  description = '',
   aliases = [],
   idFactory
 } = {}) {
@@ -37,6 +38,7 @@ export function createFichaField({
     key: String(key).trim(),
     type: FICHA_FIELD_TYPES.includes(type) ? type : 'text',
     required: Boolean(required),
+    description: String(description ?? '').trim(),
     aliases: Array.isArray(aliases)
       ? aliases.map((alias) => String(alias).trim()).filter(Boolean)
       : [],
@@ -94,6 +96,25 @@ export function fichaRecord(project, fichaId) {
 
 export function fichaValue(record, field) {
   return record?.values?.[field.id] ?? '';
+}
+
+export function isValidFichaNumber(value) {
+  return String(value ?? '').trim() !== '' && Number.isFinite(Number(value));
+}
+
+export function isValidFichaDate(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return false;
+  return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(text) && !Number.isNaN(Date.parse(text));
+}
+
+export function fichaValueError(field, value) {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  if (field?.type === 'url' && !isSafeFichaUrl(text)) return 'url';
+  if (field?.type === 'number' && !isValidFichaNumber(text)) return 'number';
+  if (field?.type === 'date' && !isValidFichaDate(text)) return 'date';
+  return '';
 }
 
 export function isSafeFichaUrl(value) {

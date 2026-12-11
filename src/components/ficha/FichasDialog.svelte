@@ -28,6 +28,7 @@
     defaultFichaValues,
     fichaFieldKeyFromLabel,
     isSafeFichaUrl,
+    fichaValueError,
     nextFichaCode
   } from '../../lib/domain/fichas.js';
   import { toast } from '../../lib/state/ui.svelte.js';
@@ -176,8 +177,17 @@
         error = t('ficha.fieldRequired', { field: field.label || field.key });
         return null;
       }
-      if (field.type === 'url' && value && !isSafeFichaUrl(value)) {
+      const valueError = fichaValueError(field, value);
+      if (valueError === 'url') {
         error = t('ficha.urlInvalid', { field: field.label || field.key });
+        return null;
+      }
+      if (valueError === 'number') {
+        error = t('ficha.numberInvalid', { field: field.label || field.key });
+        return null;
+      }
+      if (valueError === 'date') {
+        error = t('ficha.dateInvalid', { field: field.label || field.key });
         return null;
       }
     }
@@ -549,8 +559,17 @@
         cellEdit = { ...cellEdit, error: t('ficha.fieldRequired', { field: field.label || field.key }) };
         return;
       }
-      if (field.type === 'url' && value && !isSafeFichaUrl(value)) {
+      const valueError = fichaValueError(field, value);
+      if (valueError === 'url') {
         cellEdit = { ...cellEdit, error: t('ficha.urlInvalid', { field: field.label || field.key }) };
+        return;
+      }
+      if (valueError === 'number') {
+        cellEdit = { ...cellEdit, error: t('ficha.numberInvalid', { field: field.label || field.key }) };
+        return;
+      }
+      if (valueError === 'date') {
+        cellEdit = { ...cellEdit, error: t('ficha.dateInvalid', { field: field.label || field.key }) };
         return;
       }
       patch = { values: { [fieldId]: value } };
@@ -729,6 +748,14 @@
                 placeholder={t('ficha.fieldAliasesHint')}
                 oninput={(event) => updateSchemaAliases(index, event.currentTarget.value)}
               />
+              <input
+                class="schema-description"
+                type="text"
+                value={field.description ?? ''}
+                aria-label={t('ficha.fieldDescription')}
+                placeholder={t('ficha.fieldDescription')}
+                oninput={(event) => updateSchemaField(index, 'description', event.currentTarget.value)}
+              />
               <select
                 value={field.type}
                 aria-label={t('ficha.fieldType')}
@@ -738,6 +765,8 @@
                 <option value="text">{t('ficha.typeText')}</option>
                 <option value="longtext">{t('ficha.typeLongtext')}</option>
                 <option value="url">{t('ficha.typeUrl')}</option>
+                <option value="number">{t('ficha.typeNumber')}</option>
+                <option value="date">{t('ficha.typeDate')}</option>
               </select>
               <label class="check">
                 <input
@@ -992,7 +1021,8 @@
                       <input
                         bind:this={cellInput}
                         class:invalid={Boolean(cellEdit.error)}
-                        type={field.type === 'url' ? 'url' : 'text'}
+                        type={field.type === 'url' ? 'url' : field.type === 'number' ? 'number' : 'text'}
+                    placeholder={field.type === 'date' ? 'AAAA o AAAA-MM-DD' : undefined}
                         value={cellEdit.value}
                         aria-label={field.label || field.key}
                         aria-invalid={Boolean(cellEdit.error)}
@@ -1320,7 +1350,8 @@
                 {:else}
                   <Field
                     label={`${field.label || field.key}${field.required ? ' *' : ''}`}
-                    type={field.type === 'url' ? 'url' : 'text'}
+                    type={field.type === 'url' ? 'url' : field.type === 'number' ? 'number' : 'text'}
+                    placeholder={field.type === 'date' ? 'AAAA o AAAA-MM-DD' : undefined}
                     value={draft.values?.[field.id] ?? ''}
                     oninput={(event) => setValue(field.id, event.currentTarget.value)}
                   />
@@ -1453,6 +1484,7 @@
     width: auto;
     height: auto;
   }
+  .schema-description { min-width: 0; height: 28px; padding: 0 6px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: inherit; font-size: var(--text-2xs); }
   .schema-row-actions {
     display: inline-flex;
     align-items: center;
