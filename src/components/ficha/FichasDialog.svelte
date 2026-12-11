@@ -63,6 +63,7 @@
   let csvMode = $state('create');
   let placeImported = $state(false);
   let csvBusy = $state(false);
+  let csvUrl = $state('');
   let zipImages = $state([]);
   let cellEdit = $state(null);
   let cellInput = $state(null);
@@ -320,6 +321,27 @@
       csvOpen = true;
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
+    } finally {
+      csvBusy = false;
+    }
+  }
+
+  async function fetchCsvUrl() {
+    const url = csvUrl.trim();
+    if (!url || csvBusy) return;
+    csvBusy = true;
+    error = '';
+    try {
+      const response = await fetch(url, { headers: { Accept: 'text/csv,text/plain' } });
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      const text = await response.text();
+      zipImages = [];
+      csvText = text;
+      csvName = url.split('/').pop() || url;
+      csvReport = validateFichaCsv(project, text, { mode: csvMode });
+      csvOpen = true;
+    } catch (err) {
+      error = t('ficha.csvUrlError', { error: err instanceof Error ? err.message : String(err) });
     } finally {
       csvBusy = false;
     }
@@ -1217,6 +1239,18 @@
           <Button size="sm" variant="secondary" onclick={insertCollection}>
             {t('ficha.collectionInsert')}
           </Button>
+          <div class="csv-url">
+            <input
+              type="url"
+              class="search"
+              placeholder={t('ficha.csvUrlPlaceholder')}
+              bind:value={csvUrl}
+              aria-label={t('ficha.csvUrlPlaceholder')}
+            />
+            <Button size="sm" variant="ghost" onclick={fetchCsvUrl} disabled={csvBusy || !csvUrl.trim()}>
+              {t('ficha.csvUrlImport')}
+            </Button>
+          </div>
           <div class="csv-actions">
             <Button size="sm" variant="ghost" onclick={chooseCsv} disabled={csvBusy}>
               {t('ficha.importCsv')}
@@ -1581,6 +1615,7 @@
     font-size: var(--text-3xs);
   }
 
+  .csv-url { display: grid; gap: var(--space-1); }
   .csv-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
