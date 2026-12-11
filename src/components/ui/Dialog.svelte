@@ -57,6 +57,7 @@
   dialog {
     width: min(560px, calc(100vw - 32px));
     max-height: min(720px, calc(100vh - 48px));
+    max-height: min(720px, calc(100dvh - 48px));
     padding: 0;
     border: var(--border-strong) solid var(--line);
     border-radius: 0;
@@ -68,6 +69,7 @@
   dialog.wide {
     width: min(1200px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
   }
 
   dialog::backdrop {
