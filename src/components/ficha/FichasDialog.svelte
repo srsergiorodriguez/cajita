@@ -105,6 +105,7 @@
       code: nextFichaCode(project?.fichas ?? {}),
       label: `${t('ficha.item')} ${records.length + 1}`,
       assetId: '',
+      assetIds: [],
       alt: '',
       values: defaultFichaValues(fields)
     };
@@ -185,6 +186,7 @@
         code: draft.code.trim(),
         label: draft.label.trim(),
         assetId: draft.assetId || '',
+        assetIds: [...new Set(draft.assetIds ?? [])],
         alt: draft.alt || draft.label,
         values: { ...draft.values }
       };
@@ -594,6 +596,16 @@
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
     }
+  }
+
+  function addGalleryAsset(assetId) {
+    if (!assetId || !draft) return;
+    draft = { ...draft, assetIds: [...new Set([...(draft.assetIds ?? []), assetId])] };
+  }
+
+  function removeGalleryAsset(assetId) {
+    if (!draft) return;
+    draft = { ...draft, assetIds: (draft.assetIds ?? []).filter((id) => id !== assetId) };
   }
 
   function insertCollection() {
@@ -1259,6 +1271,38 @@
             <p class="hint">{t('ficha.imageHint')}</p>
           {/if}
 
+          <div class="gallery-field">
+            <span class="param-label">{t('ficha.gallery')}</span>
+            {#if (draft.assetIds ?? []).length}
+              <div class="gallery-list">
+                {#each draft.assetIds as assetId (assetId)}
+                  {#if project.assets[assetId]}
+                    <div class="gallery-item">
+                      <AssetThumb asset={project.assets[assetId]} projectId={project.id} />
+                      <span>{project.assets[assetId].name}</span>
+                      <button type="button" aria-label={t('common.delete')} onclick={() => removeGalleryAsset(assetId)}>
+                        <Icon name="trash" size={12} />
+                      </button>
+                    </div>
+                  {/if}
+                {/each}
+              </div>
+            {:else}
+              <p class="hint">{t('ficha.galleryEmpty')}</p>
+            {/if}
+            <Select
+              label={t('ficha.galleryAdd')}
+              value=""
+              options={[
+                { value: '', label: t('ficha.galleryAdd') },
+                ...imageAssets
+                  .filter((asset) => !(draft.assetIds ?? []).includes(asset.id))
+                  .map((asset) => ({ value: asset.id, label: asset.name }))
+              ]}
+              onchange={addGalleryAsset}
+            />
+          </div>
+
           {#if fields.length}
             <div class="metadata-grid">
               {#each fields as field (field.id)}
@@ -1810,6 +1854,12 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
   }
+  .gallery-field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .gallery-list { display: flex; flex-direction: column; gap: var(--space-1); }
+  .gallery-item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); padding: var(--space-1); border: 1px solid var(--line-soft); }
+  .gallery-item :global(.asset-thumb) { width: 36px; height: 36px; }
+  .gallery-item span { overflow: hidden; font-size: var(--text-2xs); text-overflow: ellipsis; white-space: nowrap; }
+  .gallery-item button { padding: 2px; border: 0; background: transparent; color: var(--muted); }
   .image-preview {
     display: flex;
     align-items: center;

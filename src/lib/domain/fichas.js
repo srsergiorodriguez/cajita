@@ -49,6 +49,7 @@ export function createFichaRecord({
   code = '',
   label = '',
   assetId = '',
+  assetIds = [],
   alt = '',
   values = {},
   idFactory
@@ -58,6 +59,9 @@ export function createFichaRecord({
     code: String(code).trim(),
     label: String(label).trim(),
     assetId,
+    assetIds: Array.isArray(assetIds)
+      ? [...new Set(assetIds.filter((id) => typeof id === 'string' && id))]
+      : [],
     alt: String(alt ?? '').trim(),
     values: { ...values }
   };

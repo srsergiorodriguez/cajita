@@ -415,6 +415,9 @@ export function importFichaRecords(rows) {
         existing.values = { ...existing.values, ...row.values };
         if (row.assetId) existing.assetId = row.assetId;
         else if (!row.keepAsset) existing.assetId = '';
+        if (row.keepAssets) {
+          // Leave gallery unchanged.
+        } else if (Array.isArray(row.assetIds)) existing.assetIds = row.assetIds;
         updatedIds.push(existing.id);
         continue;
       }
@@ -422,6 +425,7 @@ export function importFichaRecords(rows) {
         code: row.code,
         label: row.label,
         assetId: row.assetId || '',
+        assetIds: row.assetIds ?? [],
         alt: row.alt || row.label,
         values: { ...defaultFichaValues(draft.fichaSchema?.fields), ...row.values }
       });

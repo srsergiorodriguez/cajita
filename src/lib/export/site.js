@@ -593,11 +593,13 @@ export function usedAssets(project) {
       if (element.type === 'fichaCollection') {
         for (const record of Object.values(project.fichas ?? {})) {
           if (record.assetId) ids.add(record.assetId);
+          for (const assetId of record.assetIds ?? []) ids.add(assetId);
         }
       }
       if (element.type === 'ficha') {
-        const assetId = project.fichas?.[element.fichaId]?.assetId;
-        if (assetId) ids.add(assetId);
+        const record = project.fichas?.[element.fichaId];
+        if (record?.assetId) ids.add(record.assetId);
+        for (const assetId of record?.assetIds ?? []) ids.add(assetId);
       }
     }
   }

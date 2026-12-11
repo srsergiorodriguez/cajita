@@ -33,6 +33,14 @@ function fixture() {
     mime: 'image/jpeg',
     bytes: 10
   };
+  project.assets.a_2 = {
+    id: 'a_2',
+    hash: 'h2',
+    kind: 'image',
+    name: 'detalle.jpg',
+    mime: 'image/jpeg',
+    bytes: 10
+  };
   return project;
 }
 
@@ -121,12 +129,18 @@ describe('ficha CSV', () => {
       code: 'OBJ-001',
       label: 'Retrato',
       assetId: 'a_1',
+      assetIds: ['a_2'],
       alt: 'Retrato',
       values: { fld_author: 'Ana', fld_url: 'https://example.com' }
     };
     const csv = fichasToCsv(project);
-    expect(csv).toContain('code,label,image,autor,enlace');
-    expect(csv).toContain('OBJ-001,Retrato,retrato.jpg,Ana,https://example.com');
+    expect(csv).toContain('code,label,image,images,autor,enlace');
+    expect(csv).toContain('OBJ-001,Retrato,retrato.jpg,detalle.jpg,Ana,https://example.com');
+    const imported = validateFichaCsv(
+      project,
+      'code,label,image,images,autor\nOBJ-003,Nuevo,,detalle.jpg,Ana\n'
+    );
+    expect(imported.rows[0].assetIds).toEqual(['a_2']);
     const report = validateFichaCsv(project, 'code,label,autor\nOBJ-001,Retrato,\n');
     expect(fichaCsvErrorReport(report)).toContain('line,column,message');
   });

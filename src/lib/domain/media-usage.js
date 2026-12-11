@@ -45,10 +45,12 @@ export function assetUsageMap(project) {
     }
   }
   for (const ficha of Object.values(project?.fichas ?? {})) {
-    bump(ficha.assetId, 'fichas', {
+    const reference = {
       kind: 'ficha',
       label: ficha.label || ficha.code || 'ficha'
-    });
+    };
+    bump(ficha.assetId, 'fichas', reference);
+    for (const assetId of ficha.assetIds ?? []) bump(assetId, 'fichas', reference);
   }
   for (const drawing of Object.values(project?.drawings ?? {})) {
     bump(drawing.assetId, 'drawings', { kind: 'drawing', label: 'dibujo' });

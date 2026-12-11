@@ -773,6 +773,18 @@ export function validateProject(project) {
             push(errors, `${path}.assetId`, 'must reference an image asset');
           }
         }
+        if (record.assetIds !== undefined) {
+          if (!Array.isArray(record.assetIds)) {
+            push(errors, `${path}.assetIds`, 'must be an array');
+          } else {
+            record.assetIds.forEach((assetId, index) => {
+              const asset = project.assets?.[assetId];
+              if (!asset || asset.kind !== 'image') {
+                push(errors, `${path}.assetIds[${index}]`, 'must reference an image asset');
+              }
+            });
+          }
+        }
         if (typeof record.alt !== 'string') {
           push(errors, `${path}.alt`, 'must be a string');
         }

@@ -1,12 +1,16 @@
 import { fichaFields, isSafeFichaUrl } from './fichas.js';
 import { parseCsv, toCsv } from './csv.js';
 
-const STRUCTURAL = ['code', 'label', 'image'];
+const STRUCTURAL = ['code', 'label', 'image', 'images'];
 const HEADER_ALIASES = new Map([
   ['codigo', 'code'],
   ['código', 'code'],
   ['nombre', 'label'],
-  ['imagen', 'image']
+  ['imagen', 'image'],
+  ['imagenes', 'images'],
+  ['imágenes', 'images'],
+  ['galeria', 'images'],
+  ['galería', 'images']
 ]);
 
 function normalizeHeader(value) {
@@ -80,17 +84,18 @@ function findAsset(project, filename) {
 }
 
 export function fichaCsvTemplate(project) {
-  return toCsv([['code', 'label', 'image', ...fichaFields(project).map((field) => field.key)]]);
+  return toCsv([['code', 'label', 'image', 'images', ...fichaFields(project).map((field) => field.key)]]);
 }
 
 export function fichasToCsv(project) {
   const fields = fichaFields(project);
   const rows = [
-    ['code', 'label', 'image', ...fields.map((field) => field.key)],
+    ['code', 'label', 'image', 'images', ...fields.map((field) => field.key)],
     ...Object.values(project.fichas ?? {}).map((record) => [
       record.code,
       record.label,
       project.assets?.[record.assetId]?.name ?? '',
+      (record.assetIds ?? []).map((id) => project.assets?.[id]?.name).filter(Boolean).join(' | '),
       ...fields.map((field) => record.values?.[field.id] ?? '')
     ])
   ];
@@ -179,6 +184,17 @@ export function validateFichaCsv(project, text, { mode = 'create' } = {}) {
     const { asset, warning } = findAsset(project, imageName);
     if (warning) warnings.push({ line, message: warning });
     const keepAsset = Boolean(updateMode && existing && !asset);
+    const hasGallery = map.has('images');
+    const galleryNames = hasGallery
+      ? get('images').split(/[|;]/).map((name) => name.trim()).filter(Boolean)
+      : [];
+    const assetIds = [];
+    for (const galleryName of galleryNames) {
+      const found = findAsset(project, galleryName);
+      if (found.warning) warnings.push({ line, message: found.warning });
+      if (found.asset && !assetIds.includes(found.asset.id)) assetIds.push(found.asset.id);
+    }
+    const keepAssets = Boolean(updateMode && existing && !hasGallery);
     const values = {};
     for (const field of fields) {
       const value = map.has(`field:${field.id}`) ? get(`field:${field.id}`) : '';
@@ -205,7 +221,9 @@ export function validateFichaCsv(project, text, { mode = 'create' } = {}) {
       action: existing && updateMode ? 'update' : 'create',
       existingId: existing && updateMode ? existing.id : '',
       assetId: asset?.id ?? '',
+      assetIds,
       keepAsset,
+      keepAssets,
       alt: label,
       values
     });

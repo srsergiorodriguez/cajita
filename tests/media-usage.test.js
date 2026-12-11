@@ -18,7 +18,7 @@ const project = {
       ]
     }
   ],
-  fichas: { f1: { assetId: 'ficha-image' } },
+  fichas: { f1: { assetId: 'ficha-image', assetIds: ['gallery-image'] } },
   drawings: { d1: { assetId: 'drawing-image' } },
   fonts: { font1: { assetId: 'font-file' } }
 };
@@ -30,6 +30,7 @@ describe('media usage', () => {
     expect(usage.get('composition-child').compositions).toBe(1);
     expect(usage.get('nested-drawing').compositions).toBe(1);
     expect(usage.get('ficha-image').fichas).toBe(1);
+    expect(usage.get('gallery-image').fichas).toBe(1);
     expect(usage.get('drawing-image').drawings).toBe(1);
     expect(usage.get('font-file').fonts).toBe(1);
     expect(assetUseCount(assetUsage(project, 'composition-child'))).toBe(1);

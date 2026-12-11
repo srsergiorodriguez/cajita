@@ -38,11 +38,13 @@ export async function buildPreview(project, { print = false, drawingImages = nul
       if (element.type === 'fichaCollection') {
         for (const record of Object.values(project.fichas ?? {})) {
           if (record.assetId) allAssetIds.add(record.assetId);
+          for (const assetId of record.assetIds ?? []) allAssetIds.add(assetId);
         }
       }
       if (element.type === 'ficha') {
-        const assetId = project.fichas?.[element.fichaId]?.assetId;
-        if (assetId) allAssetIds.add(assetId);
+        const record = project.fichas?.[element.fichaId];
+        if (record?.assetId) allAssetIds.add(record.assetId);
+        for (const assetId of record?.assetIds ?? []) allAssetIds.add(assetId);
       }
     }
   }
