@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../src/lib/domain/model.js';
 import { createFichaField, createFichaRecord } from '../src/lib/domain/fichas.js';
-import { fichaFigureData } from '../src/lib/domain/ficha-figure.js';
+import { fichaFigureData, timelineLayout } from '../src/lib/domain/ficha-figure.js';
 import { fichaFigureHtml } from '../src/lib/export/ficha-figure.js';
 
 function fixture() {
@@ -31,6 +31,9 @@ describe('ficha figures', () => {
       { label: 'Bea', count: 1, width: 50 }
     ]);
     const years = fichaFigureData(project, { kind: 'timeline', fieldId: 'fld_year' });
+    const layout = timelineLayout(years.years);
+    expect(layout.points.map((point) => point.year)).toEqual(['2024', '2025']);
+    expect(layout.points[0].x).toBeLessThan(layout.points[1].x);
     expect(years.years).toEqual([
       { year: '2024', count: 2 },
       { year: '2025', count: 1 }

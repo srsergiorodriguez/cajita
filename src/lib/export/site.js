@@ -238,10 +238,7 @@ ${preview ? `body.preview .stage{width:calc(100vw * var(--preview-zoom, 1)); max
 .ficha-figure-row>i{display:block;height:clamp(8px,1.6cqw,16px);background:color-mix(in srgb,currentColor 15%,transparent);}
 .ficha-figure-row>i>b{display:block;height:100%;background:var(--ficha-fill);}
 .ficha-figure-row>em{font-style:normal;font-family:'Space Mono',monospace;opacity:.7;}
-.ficha-figure-timeline{display:flex;align-items:end;justify-content:space-evenly;gap:4px;flex:1;min-height:0;overflow:auto;}
-.ficha-figure-year{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:34px;height:100%;font-family:'Space Mono',monospace;font-size:10px;}
-.ficha-figure-bar{width:70%;min-height:1px;background:var(--ficha-fill);}
-.ficha-figure-year small{opacity:.65;}
+.ficha-figure-svg{display:block;width:100%;height:100%;flex:1;min-height:0;overflow:visible;font-family:'Space Mono',monospace;}
 .ficha-figure--empty{display:grid;place-items:center;border:1px dashed var(--ficha-accent);}
 .ficha-archive-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;font:11px 'Space Mono',monospace;}
 .ficha-archive-pager button{padding:3px 7px;border:1px solid var(--ficha-accent);background:transparent;color:inherit;font:inherit;cursor:pointer;}
@@ -252,7 +249,10 @@ ${preview ? `body.preview .stage{width:calc(100vw * var(--preview-zoom, 1)); max
 .ficha-dialog-card{position:relative;max-height:calc(100vh - 34px);overflow:auto;padding:24px;}
 .ficha-dialog-close{position:absolute;right:8px;top:8px;z-index:1;width:28px;height:28px;border:1px solid var(--ficha-accent);background:var(--ficha-bg);color:var(--ficha-ink);font:18px/1 'Space Mono',monospace;cursor:pointer;}
 .ficha-dialog-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px;}
-.ficha-dialog-gallery a{display:block;}
+.ficha-dialog-gallery button{display:block;padding:0;border:0;background:transparent;cursor:zoom-in;}
+.ficha-lightbox{border:0;background:transparent;padding:0;max-width:94vw;max-height:94vh;}
+.ficha-lightbox::backdrop{background:rgba(0,0,0,.82);}
+.ficha-lightbox img{display:block;max-width:94vw;max-height:94vh;object-fit:contain;}
 .ficha-dialog-gallery img{display:block;width:100%;aspect-ratio:1;object-fit:cover;}
 .ficha-dialog-code{margin:0 0 4px;font:10px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.65;}
 .ficha-dialog h2{margin:0 0 18px;font-family:var(--ficha-heading);font-size:30px;line-height:1.05;}

@@ -48,3 +48,30 @@ export function fichaFigureData(project, config = {}) {
   const max = Math.max(1, ...bars.map((bar) => bar.count));
   return { figure, field, bars: bars.map((bar) => ({ ...bar, width: (bar.count / max) * 100 })), years: [], total: records.length };
 }
+
+
+export function timelineLayout(years = []) {
+  const points = years
+    .map((entry) => ({ ...entry, yearNumber: Number(entry.year) }))
+    .filter((entry) => Number.isFinite(entry.yearNumber))
+    .sort((a, b) => a.yearNumber - b.yearNumber);
+  if (!points.length) return { points: [], min: 0, max: 0, labels: [], maxCount: 1 };
+  const min = points[0].yearNumber;
+  const max = points[points.length - 1].yearNumber;
+  const span = max - min || 1;
+  const maxCount = Math.max(1, ...points.map((point) => point.count));
+  const left = 64;
+  const right = 936;
+  const y = 150;
+  const mapped = points.map((point) => ({
+    ...point,
+    x: left + ((point.yearNumber - min) / span) * (right - left),
+    y,
+    radius: 9 + (point.count / maxCount) * 12
+  }));
+  const step = Math.max(1, Math.ceil(points.length / 10));
+  const labels = mapped.filter(
+    (point, index) => index % step === 0 || index === mapped.length - 1
+  );
+  return { points: mapped, min, max, labels, maxCount };
+}

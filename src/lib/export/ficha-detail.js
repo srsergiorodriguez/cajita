@@ -6,12 +6,19 @@ export const FICHA_DETAIL_SCRIPT = `(function(){
     if(!dialog||!body||!payload)return;
     var records={};
     try{JSON.parse(payload.textContent||'[]').forEach(function(record){records[record.id]=record;});}catch(error){return;}
+    var lightbox=document.createElement('dialog');
+    lightbox.className='ficha-lightbox';
+    var lightboxImage=document.createElement('img');
+    lightbox.appendChild(lightboxImage);
+    lightbox.addEventListener('click',function(event){if(event.target===lightbox)lightbox.close();});
+    document.body.appendChild(lightbox);
+    function showImage(src,alt){lightboxImage.src=src;lightboxImage.alt=alt||'';lightbox.showModal();}
     function open(id){
       var record=records[id];if(!record)return;
       body.textContent='';
       if(record.images&&record.images.length){
         var gallery=document.createElement('div');gallery.className='ficha-dialog-gallery';
-        record.images.forEach(function(image){var link=document.createElement('a');link.href=image.src;link.target='_blank';link.rel='noopener noreferrer';var img=document.createElement('img');img.src=image.src;img.alt=image.alt||'';img.loading='lazy';link.appendChild(img);gallery.appendChild(link);});
+        record.images.forEach(function(image){var button=document.createElement('button');button.type='button';button.className='ficha-dialog-image';var img=document.createElement('img');img.src=image.src;img.alt=image.alt||'';img.loading='lazy';button.appendChild(img);button.addEventListener('click',function(){showImage(image.src,image.alt);});gallery.appendChild(button);});
         body.appendChild(gallery);
       }
       var code=document.createElement('p');code.className='ficha-dialog-code';code.textContent=record.code||'';body.appendChild(code);
