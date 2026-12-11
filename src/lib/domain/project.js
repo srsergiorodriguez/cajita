@@ -808,6 +808,8 @@ export function validateProject(project) {
             push(errors, `${path}.values.${field.id}`, 'must be a number');
           } else if (field.type === 'date' && text && Number.isNaN(Date.parse(text))) {
             push(errors, `${path}.values.${field.id}`, 'must be a date');
+          } else if (field.type === 'ref' && text && !(field.options ?? []).includes(text)) {
+            push(errors, `${path}.values.${field.id}`, 'must be a known option');
           }
           if (text.length > FICHA_LIMITS.textLength) {
             push(errors, `${path}.values.${field.id}`, 'is too long');

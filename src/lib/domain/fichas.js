@@ -1,6 +1,6 @@
 import { createId } from './model.js';
 
-export const FICHA_FIELD_TYPES = Object.freeze(['text', 'longtext', 'url', 'number', 'date']);
+export const FICHA_FIELD_TYPES = Object.freeze(['text', 'longtext', 'url', 'number', 'date', 'ref']);
 
 export const FICHA_LIMITS = Object.freeze({
   fields: 40,
@@ -29,6 +29,7 @@ export function createFichaField({
   type = 'text',
   required = false,
   description = '',
+  options = [],
   aliases = [],
   idFactory
 } = {}) {
@@ -39,6 +40,9 @@ export function createFichaField({
     type: FICHA_FIELD_TYPES.includes(type) ? type : 'text',
     required: Boolean(required),
     description: String(description ?? '').trim(),
+    options: Array.isArray(options)
+      ? options.map((option) => String(option).trim()).filter(Boolean)
+      : [],
     aliases: Array.isArray(aliases)
       ? aliases.map((alias) => String(alias).trim()).filter(Boolean)
       : [],
@@ -114,6 +118,7 @@ export function fichaValueError(field, value) {
   if (field?.type === 'url' && !isSafeFichaUrl(text)) return 'url';
   if (field?.type === 'number' && !isValidFichaNumber(text)) return 'number';
   if (field?.type === 'date' && !isValidFichaDate(text)) return 'date';
+  if (field?.type === 'ref' && !(field.options ?? []).includes(text)) return 'ref';
   return '';
 }
 

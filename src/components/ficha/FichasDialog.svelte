@@ -190,6 +190,10 @@
         error = t('ficha.dateInvalid', { field: field.label || field.key });
         return null;
       }
+      if (valueError === 'ref') {
+        error = t('ficha.refInvalid', { field: field.label || field.key });
+        return null;
+      }
     }
     try {
       const payload = {
@@ -572,6 +576,10 @@
         cellEdit = { ...cellEdit, error: t('ficha.dateInvalid', { field: field.label || field.key }) };
         return;
       }
+      if (valueError === 'ref') {
+        cellEdit = { ...cellEdit, error: t('ficha.refInvalid', { field: field.label || field.key }) };
+        return;
+      }
       patch = { values: { [fieldId]: value } };
     } else {
       cellEdit = null;
@@ -756,6 +764,16 @@
                 placeholder={t('ficha.fieldDescription')}
                 oninput={(event) => updateSchemaField(index, 'description', event.currentTarget.value)}
               />
+              {#if field.type === 'ref'}
+                <input
+                  class="schema-description"
+                  type="text"
+                  value={(field.options ?? []).join(', ')}
+                  aria-label={t('ficha.refOptions')}
+                  placeholder={t('ficha.refOptions')}
+                  oninput={(event) => updateSchemaField(index, 'options', event.currentTarget.value.split(',').map((value) => value.trim()).filter(Boolean))}
+                />
+              {/if}
               <select
                 value={field.type}
                 aria-label={t('ficha.fieldType')}
@@ -767,6 +785,7 @@
                 <option value="url">{t('ficha.typeUrl')}</option>
                 <option value="number">{t('ficha.typeNumber')}</option>
                 <option value="date">{t('ficha.typeDate')}</option>
+                <option value="ref">{t('ficha.typeRef')}</option>
               </select>
               <label class="check">
                 <input
@@ -1347,6 +1366,16 @@
                       oninput={(event) => setValue(field.id, event.currentTarget.value)}
                     ></textarea>
                   </label>
+                {:else if field.type === 'ref'}
+                  <Select
+                    label={`${field.label || field.key}${field.required ? ' *' : ''}`}
+                    value={draft.values?.[field.id] ?? ''}
+                    options={[
+                      { value: '', label: t('ficha.noValue') },
+                      ...(field.options ?? []).map((option) => ({ value: option, label: option }))
+                    ]}
+                    onchange={(value) => setValue(field.id, value)}
+                  />
                 {:else}
                   <Field
                     label={`${field.label || field.key}${field.required ? ' *' : ''}`}

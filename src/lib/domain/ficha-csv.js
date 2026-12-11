@@ -216,6 +216,8 @@ export function validateFichaCsv(project, text, { mode = 'create' } = {}) {
         errors.push({ line, column: field.key, message: `«${value}» no es un número válido.` });
       } else if (valueError === 'date') {
         errors.push({ line, column: field.key, message: `«${value}» no es una fecha válida.` });
+      } else if (valueError === 'ref') {
+        errors.push({ line, column: field.key, message: `«${value}» no es una opción válida.` });
       }
       values[field.id] = value;
     }

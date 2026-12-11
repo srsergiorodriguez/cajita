@@ -81,15 +81,17 @@ describe('ficha CSV', () => {
     const project = fixture();
     project.fichaSchema.fields.push(
       createFichaField({ id: 'fld_number', label: 'Cantidad', key: 'cantidad', type: 'number' }),
-      createFichaField({ id: 'fld_date', label: 'Fecha', key: 'fecha', type: 'date' })
+      createFichaField({ id: 'fld_date', label: 'Fecha', key: 'fecha', type: 'date' }),
+      createFichaField({ id: 'fld_ref', label: 'Técnica', key: 'tecnica', type: 'ref', options: ['Offset', 'Digital'] })
     );
     const report = validateFichaCsv(
       project,
-      'code,label,autor,cantidad,fecha\nOBJ-001,Uno,Ana,12,2024\nOBJ-002,Dos,Ana,muchas,ayer\n'
+      'code,label,autor,cantidad,fecha,tecnica\nOBJ-001,Uno,Ana,12,2024,Offset\nOBJ-002,Dos,Ana,muchas,ayer,Inventada\n'
     );
     expect(report.rows[0].values.fld_number).toBe('12');
     expect(report.errors.some((error) => error.column === 'cantidad')).toBe(true);
     expect(report.errors.some((error) => error.column === 'fecha')).toBe(true);
+    expect(report.errors.some((error) => error.column === 'tecnica')).toBe(true);
     expect(isValidFichaNumber('12.5')).toBe(true);
     expect(isValidFichaDate('2024')).toBe(true);
     expect(isValidFichaDate('2024-05-12')).toBe(true);
