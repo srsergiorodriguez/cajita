@@ -32,6 +32,6 @@ export const FICHA_DETAIL_SCRIPT = `(function(){
     if(close)close.addEventListener('click',function(){dialog.close();});
     dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});
   }
-  function start(){Array.prototype.forEach.call(document.querySelectorAll('[data-ficha-collection]'),init);}
+  function start(){Array.prototype.forEach.call(document.querySelectorAll('[data-ficha-collection],[data-ficha-single]'),init);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();`;

@@ -543,6 +543,13 @@ export function setFichasMovable(movable) {
   });
 }
 
+export function updateFichaSource(source = null) {
+  return runCommand('fuente de fichas', (draft) => {
+    if (source?.url) draft.fichaSource = { url: String(source.url), lastSyncedAt: new Date().toISOString() };
+    else delete draft.fichaSource;
+  });
+}
+
 export function addFichaFigure(figure = {}) {
   return addElement('fichaFigure', { figure });
 }

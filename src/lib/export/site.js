@@ -208,6 +208,7 @@ ${preview ? `body.preview .stage{width:calc(100vw * var(--preview-zoom, 1)); max
 .meta-card a{color:var(--ficha-accent);text-underline-offset:2px;}
 .ficha-reset{position:absolute;right:10px;bottom:10px;z-index:1002;padding:3px 7px;border:1px solid var(--ficha-accent);background:var(--ficha-bg);color:var(--ficha-ink);font:11px/1.2 'Space Mono',monospace;letter-spacing:.04em;text-transform:lowercase;cursor:pointer;}
 .ficha-reset:hover{filter:brightness(1.05);}
+.ficha-detail-open{margin-top:10px;padding:3px 7px;border:1px solid var(--ficha-accent);background:transparent;color:var(--ficha-ink);font:11px 'Space Mono',monospace;cursor:pointer;}
 .ficha-card{left:50%;top:50%;width:min(360px,calc(100% - 16px));transform:translate(-50%,-50%) rotate(-1deg);max-height:calc(100% - 16px);overflow:auto;z-index:1001;}
 .ficha-archive{display:flex;flex-direction:column;gap:1.2cqw;width:100%;height:100%;overflow:hidden;color:var(--ficha-ink);}
 .ficha-archive-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:1cqw;padding-bottom:.8cqw;border-bottom:1px solid color-mix(in srgb,var(--ficha-accent) 35%,transparent);}
@@ -441,7 +442,19 @@ function renderElement(element, project, page, options) {
         return `<dt>${escapeHtml(label)}</dt><dd>${content}</dd>`;
       })
       .join('');
-    return `<details class="el el-ficha" style="${styleFor(element, stage)}" data-ficha-id="${escapeHtml(record.id)}" data-ficha-element="${escapeHtml(element.id)}"><summary>${image}</summary><div class="meta-card ficha-card"><h2>${escapeHtml(record.label)}</h2>${project.fichaSettings?.showCode !== false ? `<p class="ficha-code">${escapeHtml(record.code)}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}</div></details>`;
+    const singlePayload = [{
+      id: record.id,
+      code: project.fichaSettings?.showCode === false ? '' : record.code,
+      label: record.label,
+      images: [record.assetId, ...(record.assetIds ?? [])]
+        .filter(Boolean)
+        .filter((id, index, list) => list.indexOf(id) === index)
+        .map((id) => project.assets?.[id])
+        .filter(Boolean)
+        .map((asset) => ({ src: options.assetHref(project, page, asset), alt: record.alt || record.label })),
+      fields: fichaCardRows(project, record).map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
+    }];
+    return `<details class="el el-ficha" style="${styleFor(element, stage)}" data-ficha-id="${escapeHtml(record.id)}" data-ficha-element="${escapeHtml(element.id)}" data-ficha-single><summary>${image}</summary><div class="meta-card ficha-card"><h2>${escapeHtml(record.label)}</h2>${project.fichaSettings?.showCode !== false ? `<p class="ficha-code">${escapeHtml(record.code)}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}<button type="button" class="ficha-detail-open" data-ficha-open="${escapeHtml(record.id)}">${project.locale === 'en' ? 'view ficha' : 'ver ficha'}</button></div><dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${project.locale === 'en' ? 'close' : 'cerrar'}">×</button><div data-ficha-body></div></div></dialog><script type="application/json" data-ficha-payload>${JSON.stringify(singlePayload).replace(/</g, '\\u003c')}</script></details>`;
   }
 
   const href = linkFor(project, page, element, options);

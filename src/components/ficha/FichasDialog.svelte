@@ -42,6 +42,7 @@
   import {
     activePage,
     addFichaFigure,
+    updateFichaSource,
     importFichaRecords,
     importMedia,
     placeFichasGrid
@@ -319,6 +320,7 @@
       csvText = text;
       csvName = files[0].name;
       csvReport = validateFichaCsv(project, text, { mode: csvMode });
+      updateFichaSource({ url });
       csvOpen = true;
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -340,6 +342,7 @@
       csvText = text;
       csvName = url.split('/').pop() || url;
       csvReport = validateFichaCsv(project, text, { mode: csvMode });
+      updateFichaSource({ url });
       csvOpen = true;
     } catch (err) {
       error = t('ficha.csvUrlError', { error: err instanceof Error ? err.message : String(err) });
