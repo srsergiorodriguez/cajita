@@ -1,3 +1,5 @@
+import { fichaCardRows } from './fichas.js';
+
 export const DEFAULT_FICHA_COLLECTION = Object.freeze({
   search: true,
   columns: 3,
@@ -36,11 +38,45 @@ export function fichaCollectionRecords(project, config = {}) {
   });
 }
 
+export function foldFichaText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 export function fichaCollectionSearchText(project, record) {
   const fields = project?.fichaSchema?.fields ?? [];
   const values = fields.map((field) => String(record?.values?.[field.id] ?? '').trim());
-  return [record?.code, record?.label, ...values]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
+  return foldFichaText(
+    [record?.code, record?.label, ...values].filter(Boolean).join(' ')
+  );
+}
+
+export function fichaCollectionView(project, config = {}) {
+  const clean = normaliseFichaCollection(config);
+  const fields = fichaCollectionFields(project, clean);
+  const records = fichaCollectionRecords(project, clean);
+  const filterFields = fields
+    .map((field) => {
+      const values = [
+        ...new Set(
+          records
+            .map((record) => String(record.values?.[field.id] ?? '').trim())
+            .filter(Boolean)
+        )
+      ].sort((a, b) => a.localeCompare(b, project?.locale ?? 'es', { numeric: true }));
+      return { field, values };
+    })
+    .filter((entry) => entry.values.length > 1);
+  const cards = records.map((record) => ({
+    record,
+    rows: fichaCardRows(project, record).slice(0, 4),
+    search: fichaCollectionSearchText(project, record),
+    filters: Object.fromEntries(
+      filterFields.map(({ field }) => [field.id, foldFichaText(record.values?.[field.id])])
+    )
+  }));
+  return { config: clean, fields, records, filterFields, cards };
 }

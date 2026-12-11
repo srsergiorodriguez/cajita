@@ -2,17 +2,14 @@
   import AssetThumb from '../shell/AssetThumb.svelte';
   import { fontStack } from '../../lib/domain/elements.js';
   import { t } from '../../lib/i18n/index.svelte.js';
-  import {
-    fichaCollectionFields,
-    fichaCollectionRecords,
-    normaliseFichaCollection
-  } from '../../lib/domain/ficha-collection.js';
-  import { fichaCardRows } from '../../lib/domain/fichas.js';
+  import { fichaCollectionView } from '../../lib/domain/ficha-collection.js';
 
   let { project, element } = $props();
-  const config = $derived(normaliseFichaCollection(element.collection));
-  const fields = $derived(fichaCollectionFields(project, config));
-  const records = $derived(fichaCollectionRecords(project, config));
+  const view = $derived(fichaCollectionView(project, element.collection));
+  const config = $derived(view.config);
+  const fields = $derived(view.fields);
+  const records = $derived(view.records);
+  const cardRows = $derived(new Map(view.cards.map((card) => [card.record.id, card.rows])));
   const style = $derived(project?.fichaStyle ?? {});
   const vars = $derived(
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)};--ficha-columns:${config.columns}`
@@ -21,7 +18,7 @@
     return project?.assets?.[record.assetId] ?? null;
   }
   function rows(record) {
-    return fichaCardRows(project, record).slice(0, 4);
+    return cardRows.get(record.id) ?? [];
   }
 </script>
 

@@ -4,6 +4,8 @@ import { createFichaField, createFichaRecord } from '../src/lib/domain/fichas.js
 import { createElement } from '../src/lib/domain/elements.js';
 import {
   fichaCollectionRecords,
+  fichaCollectionView,
+  foldFichaText,
   normaliseFichaCollection
 } from '../src/lib/domain/ficha-collection.js';
 import { buildSite } from '../src/lib/export/site.js';
@@ -48,6 +50,19 @@ describe('ficha collection', () => {
     ]);
   });
 
+  it('creates a shared accent-insensitive collection view', () => {
+    const project = fixture();
+    project.fichas.f_1.label = 'Antoñín';
+    project.fichas.f_1.values.fld_author = 'Muñoz';
+    const config = normaliseFichaCollection({ filterFieldIds: ['fld_author'] });
+    const view = fichaCollectionView(project, config);
+    const card = view.cards.find((item) => item.record.id === 'f_1');
+    expect(foldFichaText('Antoñín')).toBe('antonin');
+    expect(card.search).toContain('antonin');
+    expect(card.filters.fld_author).toBe('munoz');
+    expect(view.filterFields[0].values).toContain('Muñoz');
+  });
+
   it('exports searchable cards and filter controls', () => {
     const project = fixture();
     const element = createElement('fichaCollection', {
@@ -63,6 +78,7 @@ describe('ficha collection', () => {
     expect(html).toContain('data-ficha-filter="autor"');
     expect(html).toContain('data-ficha-card');
     expect(html).toContain('data-ficha-field-autor="ana"');
+    expect(html).toContain('data-ficha-search="obj-002 bosque ana 2024"');
     expect(html).toContain('--ficha-columns:2');
   });
 });

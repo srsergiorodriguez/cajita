@@ -6,8 +6,9 @@ export const FICHA_FILTER_SCRIPT = `(function(){
     var count=root.querySelector('[data-ficha-count]');
     var empty=root.querySelector('[data-ficha-empty]');
     function apply(){
-      var query=(search&&search.value||'').trim().toLowerCase();
-      var active=filters.map(function(select){return [select.getAttribute('data-ficha-filter'), (select.value||'').toLowerCase()];}).filter(function(item){return item[1];});
+      var fold=function(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();};
+      var query=fold(search&&search.value);
+      var active=filters.map(function(select){return [select.getAttribute('data-ficha-filter'), fold(select.value)];}).filter(function(item){return item[1];});
       var shown=0;
       cards.forEach(function(card){
         var matches=(!query||(card.getAttribute('data-ficha-search')||'').indexOf(query)!==-1)&&active.every(function(item){return (card.getAttribute('data-ficha-field-'+item[0])||'')===item[1];});

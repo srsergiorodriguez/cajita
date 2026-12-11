@@ -1,5 +1,4 @@
-import { fichaCollectionFields, fichaCollectionRecords, normaliseFichaCollection } from '../domain/ficha-collection.js';
-import { fichaCardRows } from '../domain/fichas.js';
+import { fichaCollectionView } from '../domain/ficha-collection.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -9,39 +8,21 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;');
 }
 
-function fieldValues(project, field) {
-  return [...new Set(
-    Object.values(project.fichas ?? {})
-      .map((record) => String(record.values?.[field.id] ?? '').trim())
-      .filter(Boolean)
-  )].sort((a, b) => a.localeCompare(b, project.locale ?? 'es'));
-}
 
 export function fichaCollectionHtml(project, page, element, options) {
-  const config = normaliseFichaCollection(element.collection);
-  const fields = fichaCollectionFields(project, config);
-  const records = fichaCollectionRecords(project, config);
+  const view = fichaCollectionView(project, element.collection);
+  const { config, records, filterFields: filtered } = view;
   const es = project.locale !== 'en';
-  const filtered = fields.map((field) => ({
-    field,
-    values: fieldValues(project, field)
-  })).filter((item) => item.values.length > 1);
   const searchPlaceholder = es ? 'buscar fichas…' : 'search fichas…';
   const allLabel = es ? 'todos' : 'all';
   const countLabel = es ? 'fichas' : 'fichas';
   const emptyText = config.emptyText.trim() || (es ? 'No hay fichas que coincidan.' : 'No fichas match.');
 
-  const cards = records.map((record) => {
+  const cards = view.cards.map(({ record, rows, search, filters }) => {
     const asset = project.assets?.[record.assetId];
-    const rows = fichaCardRows(project, record).slice(0, 4);
-    const search = [
-      record.code,
-      record.label,
-      ...Object.values(record.values ?? {})
-    ].join(' ').toLowerCase();
-    const dataFilters = filtered.map(({ field }) =>
-      `data-ficha-field-${escapeHtml(field.key)}="${escapeHtml(String(record.values?.[field.id] ?? '').trim().toLowerCase())}"`
-    ).join(' ');
+    const dataFilters = filtered
+      .map(({ field }) => `data-ficha-field-${escapeHtml(field.key)}="${escapeHtml(filters[field.id] ?? '')}"`)
+      .join(' ');
     return `<article class="ficha-archive-card" data-ficha-card data-ficha-search="${escapeHtml(search)}" ${dataFilters}>
       ${asset ? `<img class="ficha-archive-image" src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" />` : '<div class="ficha-archive-image ficha-archive-image--empty">ficha</div>'}
       <div class="ficha-archive-copy">
