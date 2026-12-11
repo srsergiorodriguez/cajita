@@ -24,6 +24,7 @@
   } from '../../lib/state/project.svelte.js';
   import { BUILTIN_FONTS } from '../../lib/domain/elements.js';
   import { DEFAULT_FICHA_STYLE } from '../../lib/domain/ficha-style.js';
+  import { colorForToken } from '../../lib/domain/design.js';
   import {
     createFichaField,
     defaultFichaValues,
@@ -692,6 +693,20 @@
     }
   }
 
+  function useSystemColors() {
+    error = '';
+    try {
+      updateFichaStyle({
+        background: project?.siteBackground ?? colorForToken(project, 'background'),
+        ink: colorForToken(project, 'text'),
+        accent: colorForToken(project, 'accent')
+      }, { coalesceKey: 'ficha-style:system' });
+      notice = t('ficha.styleSystemApplied');
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
+  }
+
   function resetStyle() {
     error = '';
     try {
@@ -961,6 +976,7 @@
       </div>
       <div class="form-actions">
         <span></span>
+        <Button size="sm" variant="ghost" onclick={useSystemColors}>{t('ficha.styleSystem')}</Button>
         <Button size="sm" variant="ghost" onclick={resetStyle}>{t('ficha.styleReset')}</Button>
       </div>
     </div>

@@ -148,7 +148,7 @@
           <span class="mono-label">{t('design.preview')}</span>
           <span class="contrast">{contrast.toFixed(1)}:1</span>
         </div>
-        <div class="preview-page" style:background style:color={textColor}>
+        <div class="preview-page" style={`background-color:${background};color:${textColor}`}>
           <span class="preview-kicker">CAJITA · SISTEMA</span>
           {#each styles as style (style.id)}
             <div class="preview-line">

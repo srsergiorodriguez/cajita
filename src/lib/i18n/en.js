@@ -231,6 +231,8 @@ export const en = {
   'ficha.styleBody': 'data font',
   'ficha.styleBorder': 'border width',
   'ficha.styleRadius': 'corner radius',
+  'ficha.styleSystem': 'use system colors',
+  'ficha.styleSystemApplied': 'System colors applied to fichas.',
   'ficha.styleReset': 'reset style',
   'ficha.stylePreviewLabel': 'ficha',
   'ficha.stylePreviewTitle': 'Ficha title',

@@ -234,6 +234,8 @@ export const es = {
   'ficha.styleBody': 'tipografía de datos',
   'ficha.styleBorder': 'grosor del borde',
   'ficha.styleRadius': 'redondeo',
+  'ficha.styleSystem': 'tomar colores del sistema',
+  'ficha.styleSystemApplied': 'Colores del sistema aplicados a las fichas.',
   'ficha.styleReset': 'restaurar estilo',
   'ficha.stylePreviewLabel': 'ficha',
   'ficha.stylePreviewTitle': 'Título de la ficha',
