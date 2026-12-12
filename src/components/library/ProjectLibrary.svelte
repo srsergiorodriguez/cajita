@@ -399,6 +399,8 @@
   }
 
   .cover {
+    isolation: isolate;
+    z-index: 0;
     --cover-bg: var(--site-papel-bg);
     --cover-ink: var(--site-papel-ink);
     --cover-accent: var(--site-papel-accent);
@@ -448,6 +450,7 @@
   }
 
   .project-card :global(.icon-btn) {
+    z-index: 5;
     position: absolute;
     right: var(--space-2);
     top: var(--space-2);

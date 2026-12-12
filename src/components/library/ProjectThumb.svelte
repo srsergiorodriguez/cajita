@@ -39,6 +39,7 @@
 <style>
   .project-thumb {
     position: absolute;
+    z-index: 0;
     inset: 0;
   }
   .project-thumb :global(.miniature) {

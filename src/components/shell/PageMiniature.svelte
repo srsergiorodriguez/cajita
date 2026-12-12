@@ -4,6 +4,9 @@
   import CompositionView from '../canvas/CompositionView.svelte';
   import Icon from '../ui/Icon.svelte';
   import { elementName, fontStack } from '../../lib/domain/elements.js';
+  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
+  import { fichaFigureHtml } from '../../lib/export/ficha-figure.js';
+  import { FICHA_FIGURE_CSS } from '../../lib/export/ficha-figure-css.js';
 
   let { project, page } = $props();
   const stage = $derived(project?.stage ?? { width: 1200, height: 800 });
@@ -32,6 +35,10 @@
     return project?.assets?.[element.assetId];
   }
 
+  const fichaStyle = $derived(resolveFichaStyle(project));
+  const fichaVars = $derived(
+    `--ficha-bg:${fichaStyle.background};--ficha-ink:${fichaStyle.ink};--ficha-accent:${fichaStyle.accent};--ficha-border:${fichaStyle.borderWidth}px;--ficha-radius:${fichaStyle.radius}px;--ficha-heading:${fontStack(project, fichaStyle.headingFont)};--ficha-body:${fontStack(project, fichaStyle.bodyFont)}`
+  );
   function textStyle(element) {
     const toCqw = (value) => `${(Number(value) || 0) / stage.width * 100}cqw`;
     return [
@@ -48,6 +55,7 @@
   }
 </script>
 
+{@html `<style>${FICHA_FIGURE_CSS}</style>`}
 <div
   class="miniature"
   aria-hidden="true"
@@ -60,7 +68,8 @@
   {#each elements as element (element.id)}
     <div
       class="mini-el"
-      style={camera(element)}
+      inert
+      style={element.type === 'fichaFigure' ? `${camera(element)};${fichaVars}` : camera(element)}
       title={elementName(element)}
     >
       {#if element.type === 'image' || element.type === 'drawing' || element.type === 'video' || element.type === 'ficha'}
@@ -106,6 +115,8 @@
             {/if}
           {/each}
         </span>
+      {:else if element.type === 'fichaFigure'}
+        {@html fichaFigureHtml(project, element, { preview: true, editor: true })}
       {:else if element.type === 'html'}
         <span class="mini-badge mini-badge--insert"><Icon name="html" size={11} /></span>
       {:else if element.type === 'embed'}
@@ -121,6 +132,7 @@
 <style>
   .miniature {
     position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     width: 100%;

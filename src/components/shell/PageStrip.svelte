@@ -147,6 +147,7 @@
 
   .active-tab {
     position: absolute;
+    z-index: 4;
     left: -1px;
     right: -1px;
     top: -1px;
@@ -156,6 +157,7 @@
 
   .start-mark {
     position: absolute;
+    z-index: 4;
     right: 3px;
     top: 3px;
     padding: 0 2px;
@@ -168,6 +170,8 @@
 
   .mini {
     position: relative;
+    z-index: 0;
+    isolation: isolate;
     height: 43px;
     margin-bottom: 3px;
     overflow: hidden;
@@ -176,6 +180,8 @@
 
   
   .pc-label {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     gap: var(--space-2);
