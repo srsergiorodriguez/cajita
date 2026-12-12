@@ -10,7 +10,7 @@
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`
   );
   const layout = $derived(timelineLayout(data.years));
-  const colors = $derived(fichaFigureColors(project, Math.max(1, data.groups.length)));
+  const colors = $derived(fichaFigureColors(project, data.figure.kind === 'tree' ? 4 : Math.max(1, data.groups.length || data.bars.length || 1)));
   const colorAt = (index) => colors[index] ?? colors[0];
   const accent = $derived(colorAt(0));
   const treeLayout = $derived(dendrogramLayout(data.tree));

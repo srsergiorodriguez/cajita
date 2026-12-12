@@ -11,7 +11,7 @@ function escapeHtml(value) {
 export function fichaFigureHtml(project, element, options = null, page = null) {
   const data = fichaFigureData(project, element.figure);
   const es = project.locale !== 'en';
-  const colors = fichaFigureColors(project, Math.max(1, data.groups.length || data.bars.length || 1));
+  const colors = fichaFigureColors(project, data.figure.kind === 'tree' ? 4 : Math.max(1, data.groups.length || data.bars.length || 1));
   const colorAt = (index) => colors[index] ?? colors[0];
   const accent = colorAt(0);
   const title = data.field ? `${data.field.label || data.field.key} · ${data.total}` : '';
