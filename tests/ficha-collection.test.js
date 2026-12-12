@@ -103,6 +103,22 @@ describe('ficha collection', () => {
     expect(html).toContain('data-ficha-payload');
   });
 
+  it('renders table mode as a real table, not a card grid', () => {
+    const project = fixture();
+    const element = createElement('fichaCollection', {
+      project,
+      page: project.pages[0],
+      collection: { view: 'table' }
+    });
+    const html = fichaCollectionHtml(project, project.pages[0], element, {
+      assetHref: () => ''
+    });
+    expect(html).toContain('ficha-archive-table');
+    expect(html).toContain('<th>Ficha</th>');
+    expect(html).toContain('ficha-archive-row');
+    expect(html).not.toContain('ficha-archive-card');
+  });
+
   it('wires interactive figure and detail scripts into export', () => {
     const project = fixture();
     project.pages[0].elements.push(
