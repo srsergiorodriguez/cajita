@@ -290,7 +290,7 @@ export function dendrogramLayout(tree = []) {
   const leaves = Math.max(1, leafIndex);
   const height = Math.max(240, leaves * 42);
   nodes.forEach((node) => {
-    node.x = 70 + (node.depth / Math.max(1, maxDepth)) * 760;
+    node.x = 300 + (node.depth / Math.max(1, maxDepth)) * 400;
     node.y = 30 + (node.y / Math.max(1, leaves - 1 || 1)) * (height - 60);
     node.r = 6 + Math.min(8, Math.log2(node.count + 1) * 2);
   });
@@ -302,5 +302,5 @@ export function dendrogramLayout(tree = []) {
     }
   }
   tree.forEach(connect);
-  return { nodes, links, height, width: 900 };
+  return { nodes, links, height, width: 1000 };
 }

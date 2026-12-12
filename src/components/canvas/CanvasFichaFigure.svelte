@@ -41,17 +41,17 @@
   {:else if data.figure.kind === 'tree'}
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     {#if data.tree.length}
-      <svg class="tree" viewBox={`0 0 900 ${treeLayout.height}`} preserveAspectRatio="xMidYMid meet">
+      <svg class="tree" viewBox={`0 0 ${treeLayout.width} ${treeLayout.height}`} preserveAspectRatio="xMidYMid meet">
         {#each treeLayout.links as link, index (index)}
-          <path d={`M${link.from.x} ${link.from.y} H ${(link.from.x + link.to.x) / 2} V ${link.to.y} H ${link.to.x}`} fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" />
+          <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" />
         {/each}
-        {#each treeLayout.nodes as node (node.label + node.depth)}
+        {#each treeLayout.nodes as node (node)}
           <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}>
             <circle cx={node.x} cy={node.y} r={node.r} fill={colorAt(Math.min(node.depth, colors.length - 1))} />
             {#if node.children?.length}
-              <text x={node.x - node.r - 6} y={node.y + 4} text-anchor="end" font-size="18" fill="currentColor">{node.label}</text>
+              <text x={node.x - node.r - 6} y={node.y + 4} text-anchor="end" font-size="18" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text>
             {:else}
-              <text x={node.x + node.r + 6} y={node.y + 4} font-size="18" fill="currentColor">{node.label}</text>
+              <text x={node.x + node.r + 6} y={node.y + 4} font-size="18" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text>
             {/if}
             <text x={node.children?.length ? node.x - node.r - 6 : node.x + node.r + 6} y={node.y + 20} text-anchor={node.children?.length ? 'end' : 'start'} font-size="14" fill="currentColor" opacity=".55">{node.count}</text>
           </g>
@@ -68,10 +68,10 @@
           <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} stroke={accent} stroke-opacity={0.18 + (link.count / data.network.maxCount) * 0.55} stroke-width={1 + (link.count / data.network.maxCount) * 4} fill="none" />
         {/each}
         {#each data.network.left as node (node.label)}
-          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
         {#each data.network.right as node (node.label)}
-          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
       </svg>
     {:else}
