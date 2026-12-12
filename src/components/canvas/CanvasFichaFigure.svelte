@@ -1,6 +1,6 @@
 <script>
   import { fontStack } from '../../lib/domain/elements.js';
-  import { fichaFigureData, timelineLayout } from '../../lib/domain/ficha-figure.js';
+  import { fichaFigureColors, fichaFigureData, timelineLayout } from '../../lib/domain/ficha-figure.js';
 
   let { project, element } = $props();
   const data = $derived(fichaFigureData(project, element.figure));
@@ -9,7 +9,9 @@
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`
   );
   const layout = $derived(timelineLayout(data.years));
-  const colorAt = (index) => project?.palette?.[index] ?? style?.accent ?? '#a82a1e';
+  const colors = $derived(fichaFigureColors(project, Math.max(1, data.groups.length)));
+  const colorAt = (index) => colors[index] ?? colors[0];
+  const accent = $derived(colorAt(0));
 </script>
 
 <div class="figure" style={vars}>
@@ -41,13 +43,13 @@
     {#if data.network?.links.length}
       <svg class="network" viewBox="0 0 1000 400">
         {#each data.network.links as link (link.left + link.right)}
-          <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} stroke={colorAt(2)} stroke-opacity={0.18 + (link.count / data.network.maxCount) * 0.55} stroke-width={1 + (link.count / data.network.maxCount) * 4} fill="none" />
+          <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} stroke={accent} stroke-opacity={0.18 + (link.count / data.network.maxCount) * 0.55} stroke-width={1 + (link.count / data.network.maxCount) * 4} fill="none" />
         {/each}
         {#each data.network.left as node (node.label)}
-          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={colorAt(2)} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
         {#each data.network.right as node (node.label)}
-          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={colorAt(1)} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
       </svg>
     {:else}

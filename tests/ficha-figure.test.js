@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../src/lib/domain/model.js';
 import { createFichaField, createFichaRecord } from '../src/lib/domain/fichas.js';
-import { fichaFigureData, timelineLayout } from '../src/lib/domain/ficha-figure.js';
+import { fichaFigureColors, fichaFigureData, timelineLayout } from '../src/lib/domain/ficha-figure.js';
 import { fichaFigureHtml } from '../src/lib/export/ficha-figure.js';
 
 function fixture() {
@@ -52,6 +52,15 @@ describe('ficha figures', () => {
     expect(network.network.left[0].x).toBeLessThan(network.network.right[0].x);
     const legacy = fichaFigureData(project, { kind: 'network', fieldId: 'fld_author', secondFieldId: 'fld_year' });
     expect(legacy.figure.kind).toBe('sankey');
+  });
+
+  it('generates readable palette colors for many categories', () => {
+    const project = fixture();
+    project.siteBackground = project.palette[0];
+    const colors = fichaFigureColors(project, 7);
+    expect(colors).toHaveLength(7);
+    expect(colors[0].toLowerCase()).not.toBe(project.siteBackground.toLowerCase());
+    expect(new Set(colors).size).toBe(7);
   });
 
   it('exports figure markup', () => {
