@@ -10,6 +10,7 @@ import { maskClipPath } from '../domain/mask.js';
 import { HTML_SANDBOX } from '../domain/html.js';
 import { resolveFichaStyle } from '../domain/ficha-style.js';
 import { fichaCardRows, isSafeFichaUrl } from '../domain/fichas.js';
+import { fichaDetailHtml } from './ficha-detail-html.js';
 import { FICHA_MOVE_SCRIPT } from './ficha-move.js';
 import { AUDIO_PLAYER_SCRIPT } from './audio-player.js';
 import { FICHA_FILTER_SCRIPT } from './ficha-filter.js';
@@ -19,6 +20,7 @@ import { COMPOSITION_SCRIPT } from './composition-script.js';
 import { fichaCollectionHtml } from './ficha-collection.js';
 import { FICHA_COLLECTION_CSS } from './ficha-collection-css.js';
 import { FICHA_FIGURE_CSS } from './ficha-figure-css.js';
+import { FICHA_DETAIL_CSS } from './ficha-detail-css.js';
 import { fichaFigureHtml } from './ficha-figure.js';
 import { compositionHtml } from './composition.js';
 
@@ -216,6 +218,7 @@ ${preview ? `body.preview .stage{width:calc(100vw * var(--preview-zoom, 1)); max
 .ficha-card{left:50%;top:50%;width:min(360px,calc(100% - 16px));transform:translate(-50%,-50%) rotate(-1deg);max-height:calc(100% - 16px);overflow:auto;z-index:1001;}
 ${FICHA_COLLECTION_CSS}
 ${FICHA_FIGURE_CSS}
+${FICHA_DETAIL_CSS}
 .ficha-dialog{border:var(--ficha-border) solid var(--ficha-accent);background:var(--ficha-bg);color:var(--ficha-ink);padding:0;max-width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px);}
 .ficha-dialog::backdrop{background:rgba(0,0,0,.55);}
 .ficha-dialog-card{position:relative;max-height:calc(100vh - 34px);overflow:auto;padding:24px;}
@@ -425,7 +428,8 @@ function renderElement(element, project, page, options) {
         .map((id) => project.assets?.[id])
         .filter(Boolean)
         .map((asset) => ({ src: options.assetHref(project, page, asset), alt: record.alt || record.label, fit: project.fichaSettings?.fit ?? 'contain' })),
-      fields: fichaCardRows(project, record).map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
+      fields: fichaCardRows(project, record).map((row) => ({ label: row.label, value: row.value, type: row.field.type })),
+      detailHtml: fichaDetailHtml(project, record, { assetHref: options.assetHref, page })
     }];
     return `<details class="el el-ficha" style="${styleFor(element, stage)}" data-ficha-id="${escapeHtml(record.id)}" data-ficha-element="${escapeHtml(element.id)}" data-ficha-single><summary>${image}</summary><div class="meta-card ficha-card"><h2>${escapeHtml(record.label)}</h2>${project.fichaSettings?.showCode !== false ? `<p class="ficha-code">${escapeHtml(record.code)}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}<button type="button" class="ficha-detail-open" data-ficha-open="${escapeHtml(record.id)}">${project.locale === 'en' ? 'view ficha' : 'ver ficha'}</button></div><dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${project.locale === 'en' ? 'close' : 'cerrar'}">×</button><div data-ficha-body></div></div></dialog><script type="application/json" data-ficha-payload>${JSON.stringify(singlePayload).replace(/</g, '\\u003c')}</script></details>`;
   }

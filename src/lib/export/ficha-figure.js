@@ -1,5 +1,6 @@
 import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../domain/ficha-figure.js';
 import { fichaDetailView } from '../domain/ficha-detail.js';
+import { fichaDetailHtml } from './ficha-detail-html.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -32,7 +33,8 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
           alt: record.alt || record.label,
           image: asset && options?.assetHref ? options.assetHref(project, page, asset) : '',
           images,
-          fields: detail.fields.map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
+          fields: detail.fields.map((row) => ({ label: row.label, value: row.value, type: row.field.type })),
+          detailHtml: fichaDetailHtml(project, record, { assetHref: options?.assetHref, page })
         };
       });
     groups.push({ title: label, records });

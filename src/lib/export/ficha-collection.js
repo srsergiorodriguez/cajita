@@ -1,5 +1,6 @@
 import { fichaCollectionPage, fichaCollectionView, foldFichaText } from '../domain/ficha-collection.js';
 import { fichaDetailView } from '../domain/ficha-detail.js';
+import { fichaDetailHtml } from './ficha-detail-html.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -37,7 +38,8 @@ export function fichaCollectionHtml(project, page, element, options) {
       label: row.label,
       value: row.value,
       type: row.field.type
-    }))
+    })),
+    detailHtml: fichaDetailHtml(project, record, { assetHref: options?.assetHref, page })
   }));
   const renderCards = options?.preview ? visibleCards : view.cards;
   const cards = renderCards.map(({ record, rows, search, filters }) => {
