@@ -106,6 +106,7 @@ describe('ficha collection', () => {
     const js = site.files.find((file) => file.path === 'cajita.js').content;
     expect(js).toContain('data-ficha-group');
     expect(js).toContain('showModal');
+    expect(() => new Function(js)).not.toThrow();
   });
 
   it('exports searchable cards and filter controls', () => {

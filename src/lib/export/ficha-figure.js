@@ -1,6 +1,5 @@
 import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../domain/ficha-figure.js';
 import { fichaDetailView } from '../domain/ficha-detail.js';
-import { resolveFichaStyle } from '../domain/ficha-style.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -75,9 +74,9 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
 
   if (data.figure.kind === 'timeline') {
     const layout = timelineLayout(data.years);
-    return `<div class="ficha-figure" style="--ficha-fill:${escapeHtml(resolveFichaStyle(project).accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><svg class="ficha-figure-svg" viewBox="0 0 1000 280" role="img" aria-label="${escapeHtml(title)}"><line x1="64" y1="150" x2="936" y2="150" stroke="currentColor" stroke-opacity=".35" />${layout.points.map((point) => `<g><circle cx="${point.x}" cy="${point.y}" r="${point.radius}" fill="var(--ficha-fill)"><title>${escapeHtml(point.year)}: ${point.count}</title></circle><text x="${point.x}" y="${point.y - point.radius - 9}" text-anchor="middle" font-size="18" fill="currentColor">${point.count}</text></g>`).join('')}${layout.labels.map((point) => `<text x="${point.x}" y="196" text-anchor="middle" font-size="24" fill="currentColor">${escapeHtml(point.year)}</text>`).join('')}</svg></div>`;
+    return `<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><svg class="ficha-figure-svg" viewBox="0 0 1000 280" role="img" aria-label="${escapeHtml(title)}"><line x1="64" y1="150" x2="936" y2="150" stroke="currentColor" stroke-opacity=".35" />${layout.points.map((point) => `<g><circle cx="${point.x}" cy="${point.y}" r="${point.radius}" fill="var(--ficha-fill)"><title>${escapeHtml(point.year)}: ${point.count}</title></circle><text x="${point.x}" y="${point.y - point.radius - 9}" text-anchor="middle" font-size="18" fill="currentColor">${point.count}</text></g>`).join('')}${layout.labels.map((point) => `<text x="${point.x}" y="196" text-anchor="middle" font-size="24" fill="currentColor">${escapeHtml(point.year)}</text>`).join('')}</svg></div>`;
   }
 
   const indexes = data.bars.map((bar) => groupFor(bar.label, bar.items));
-  return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(resolveFichaStyle(project).accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-figure-bars">${data.bars.map((bar, index) => `<button type="button" class="ficha-figure-row" data-ficha-interactive data-ficha-group="${indexes[index]}"><span>${escapeHtml(bar.label)}</span><i><b style="width:${bar.width}%"></b></i><em>${bar.count}</em></button>`).join('')}</div></div>`);
+  return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-figure-bars">${data.bars.map((bar, index) => `<button type="button" class="ficha-figure-row" data-ficha-interactive data-ficha-group="${indexes[index]}"><span>${escapeHtml(bar.label)}</span><i><b style="width:${bar.width}%"></b></i><em>${bar.count}</em></button>`).join('')}</div></div>`);
 }

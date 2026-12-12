@@ -1,6 +1,8 @@
 <script>
   import FichaGroupDialog from '../ficha/FichaGroupDialog.svelte';
   import { fichaFigureHtml } from '../../lib/export/ficha-figure.js';
+  import { fontStack } from '../../lib/domain/elements.js';
+  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { FICHA_FIGURE_CSS } from '../../lib/export/ficha-figure-css.js';
 
   let { project, element } = $props();
@@ -8,6 +10,8 @@
   let groupOpen = $state(false);
   let groupTitle = $state('');
   let groupIds = $state([]);
+  const style = $derived(resolveFichaStyle(project));
+  const vars = $derived(`--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`);
   const html = $derived(fichaFigureHtml(project, element, { preview: true }));
 
   function activate(target) {
@@ -44,7 +48,7 @@
 </script>
 
 {@html `<style>${FICHA_FIGURE_CSS}</style>`}
-<div class="ficha-figure-host" use:figureEvents bind:this={host}>
+<div class="ficha-figure-host" style={vars} use:figureEvents bind:this={host}>
   {@html html}
 </div>
 <FichaGroupDialog bind:open={groupOpen} project={project} title={groupTitle} recordIds={groupIds} />

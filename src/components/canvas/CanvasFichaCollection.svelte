@@ -2,7 +2,9 @@
   import FichaDetailDialog from '../ficha/FichaDetailDialog.svelte';
   import { fichaCollectionHtml } from '../../lib/export/ficha-collection.js';
   import { FICHA_COLLECTION_CSS } from '../../lib/export/ficha-collection-css.js';
-  import { fichaCollectionView } from '../../lib/domain/ficha-collection.js';
+  import { fichaCollectionPage, fichaCollectionView } from '../../lib/domain/ficha-collection.js';
+  import { fontStack } from '../../lib/domain/elements.js';
+  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { assetUrl } from '../../lib/state/asset-urls.svelte.js';
   import { tick } from 'svelte';
 
@@ -15,6 +17,8 @@
   let detailRecordOpen = $state(false);
   let assetMap = $state({});
   let restoreFocus = $state(null);
+  const style = $derived(resolveFichaStyle(project));
+  const vars = $derived(`--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`);
 
   const view = $derived(fichaCollectionView(project, element.collection));
   const pageView = $derived(fichaCollectionPage(view, { page: currentPage, query, filters }));
@@ -114,7 +118,7 @@
 </script>
 
 {@html `<style>${FICHA_COLLECTION_CSS}</style>`}
-<div class="ficha-collection-host" bind:this={host} use:events>
+<div class="ficha-collection-host" style={vars} bind:this={host} use:events>
   {@html html}
 </div>
 {#if detailRecord}
