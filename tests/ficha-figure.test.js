@@ -40,6 +40,18 @@ describe('ficha figures', () => {
     ]);
   });
 
+  it('builds waffle, tree, and network data', () => {
+    const project = fixture();
+    const waffle = fichaFigureData(project, { kind: 'waffle', fieldId: 'fld_author' });
+    expect(waffle.cells).toHaveLength(100);
+    expect(waffle.groups.map((group) => group.label)).toEqual(['Ana', 'Bea']);
+    const tree = fichaFigureData(project, { kind: 'tree', fieldId: 'fld_author', secondFieldId: 'fld_year' });
+    expect(tree.tree[0].children.length).toBeGreaterThan(0);
+    const network = fichaFigureData(project, { kind: 'network', fieldId: 'fld_author', secondFieldId: 'fld_year' });
+    expect(network.network.links.length).toBeGreaterThan(0);
+    expect(network.network.left[0].x).toBeLessThan(network.network.right[0].x);
+  });
+
   it('exports figure markup', () => {
     const project = fixture();
     const html = fichaFigureHtml(project, { figure: { kind: 'bar', fieldId: 'fld_author' } });

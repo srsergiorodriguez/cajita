@@ -9,11 +9,50 @@
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`
   );
   const layout = $derived(timelineLayout(data.years));
+  const colorAt = (index) => project?.palette?.[index] ?? style?.accent ?? '#a82a1e';
 </script>
 
 <div class="figure" style={vars}>
   {#if !data.field}
     <p class="empty">elige un campo</p>
+  {:else if data.figure.kind === 'waffle'}
+    <p class="title">{data.field.label || data.field.key} · {data.total}</p>
+    <div class="waffle">
+      {#each data.cells as group, index (index)}<span style:background={colorAt(group)}></span>{/each}
+    </div>
+    <div class="legend">
+      {#each data.groups as group, index (group.label)}
+        <span><i style:background={colorAt(index)}></i>{group.label} <b>{group.count}</b></span>
+      {/each}
+    </div>
+  {:else if data.figure.kind === 'tree'}
+    <p class="title">{data.field.label || data.field.key} · {data.total}</p>
+    <ul class="tree">
+      {#each data.tree as parent (parent.label)}
+        <li><div class="parent"><span>{parent.label}</span><b>{parent.count}</b></div>
+          {#if parent.children.length}
+            <ul>{#each parent.children as child (child.label)}<li><span>{child.label}</span><b>{child.count}</b></li>{/each}</ul>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  {:else if data.figure.kind === 'network'}
+    <p class="title">{data.field.label || data.field.key} · {data.total}</p>
+    {#if data.network?.links.length}
+      <svg class="network" viewBox="0 0 1000 400">
+        {#each data.network.links as link (link.left + link.right)}
+          <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} stroke={colorAt(2)} stroke-opacity={0.18 + (link.count / data.network.maxCount) * 0.55} stroke-width={1 + (link.count / data.network.maxCount) * 4} fill="none" />
+        {/each}
+        {#each data.network.left as node (node.label)}
+          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={colorAt(2)} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="15" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="12" fill="currentColor" opacity=".6">{node.count}</text></g>
+        {/each}
+        {#each data.network.right as node (node.label)}
+          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={colorAt(1)} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="15" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="12" fill="currentColor" opacity=".6">{node.count}</text></g>
+        {/each}
+      </svg>
+    {:else}
+      <p class="empty">elige dos campos relacionados</p>
+    {/if}
   {:else if data.figure.kind === 'timeline'}
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     <svg class="timeline" viewBox="0 0 1000 280">
@@ -49,6 +88,18 @@
   .row i { display: block; height: clamp(8px, 1.6cqw, 16px); background: color-mix(in srgb, currentColor 15%, transparent); }
   .row i b { display: block; height: 100%; background: var(--ficha-accent); }
   .row em { font-style: normal; font-family: 'Space Mono', monospace; opacity: .7; }
+  .waffle { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; flex: 1; min-height: 0; }
+  .waffle span { min-height: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 10px 'Space Mono', monospace; }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .legend i { width: 8px; height: 8px; flex: 0 0 8px; }
+  .legend b { opacity: .6; font-weight: 400; }
+  .tree { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; overflow: auto; min-height: 0; list-style: none; font: 12px 'Space Mono', monospace; }
+  .tree ul { margin: 4px 0 0 14px; padding: 0 0 0 10px; border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .tree li > div, .tree ul li { display: flex; justify-content: space-between; gap: 10px; }
+  .tree .parent { font-weight: 700; }
+  .tree b { opacity: .55; font-weight: 400; }
+  .network { display: block; width: 100%; height: 100%; flex: 1; min-height: 0; overflow: visible; font-family: 'Space Mono', monospace; }
   .timeline { display: block; width: 100%; height: 100%; flex: 1; min-height: 0; overflow: visible; font-family: 'Space Mono', monospace; }
   .empty { margin: auto; opacity: .6; font: 1.2cqw 'Space Mono', monospace; }
 </style>

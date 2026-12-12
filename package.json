@@ -1,9 +1,9 @@
 {
   "name": "cajita",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
-  "description": "Una cajita para hacer sitios hipermediales pequeños",
+  "description": "Una cajita para hacer sitios hipermediales peque\u00f1os",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

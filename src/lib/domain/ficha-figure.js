@@ -3,13 +3,17 @@ import { fichaFields, fichaValue } from './fichas.js';
 export const DEFAULT_FICHA_FIGURE = Object.freeze({
   kind: 'bar',
   fieldId: '',
+  secondFieldId: '',
   top: 8
 });
 
+const KINDS = ['bar', 'timeline', 'waffle', 'tree', 'network'];
+
 export function normaliseFichaFigure(raw = {}) {
   return {
-    kind: raw?.kind === 'timeline' ? 'timeline' : 'bar',
+    kind: KINDS.includes(raw?.kind) ? raw.kind : 'bar',
     fieldId: typeof raw?.fieldId === 'string' ? raw.fieldId : '',
+    secondFieldId: typeof raw?.secondFieldId === 'string' ? raw.secondFieldId : '',
     top: Math.max(1, Math.min(30, Math.round(Number(raw?.top) || 8)))
   };
 }
@@ -19,11 +23,74 @@ function timelineYear(value) {
   return match ? match[1] : '';
 }
 
+function sortedCounts(counts) {
+  return [...counts.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es', { numeric: true })
+  );
+}
+
+function topGroups(counts, limit) {
+  const sorted = sortedCounts(counts);
+  const groups = sorted.slice(0, limit).map(([label, count]) => ({ label, count }));
+  const other = sorted.slice(limit).reduce((sum, [, count]) => sum + count, 0);
+  if (other) groups.push({ label: 'Otros', count: other, other: true });
+  return groups;
+}
+
+function waffleCells(groups) {
+  const total = groups.reduce((sum, group) => sum + group.count, 0) || 1;
+  const exact = groups.map((group) => (group.count / total) * 100);
+  const cells = exact.map((value) => Math.floor(value));
+  const remaining = 100 - cells.reduce((sum, value) => sum + value, 0);
+  const order = exact
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction);
+  for (let i = 0; i < remaining; i += 1) cells[order[i % order.length].index] += 1;
+  const output = [];
+  cells.forEach((count, groupIndex) => {
+    for (let i = 0; i < count; i += 1) output.push(groupIndex);
+  });
+  return output;
+}
+
+function graphLayout(left, right, edges) {
+  const leftX = 180;
+  const rightX = 820;
+  const top = 54;
+  const bottom = 346;
+  const place = (nodes, x) => nodes.map((node, index) => ({
+    ...node,
+    x,
+    y: nodes.length === 1 ? 200 : top + (index * (bottom - top)) / (nodes.length - 1),
+    radius: 9 + Math.min(9, Math.log2(node.count + 1) * 3)
+  }));
+  const leftNodes = place(left, leftX);
+  const rightNodes = place(right, rightX);
+  const byLabel = (nodes) => new Map(nodes.map((node) => [node.label, node]));
+  const leftMap = byLabel(leftNodes);
+  const rightMap = byLabel(rightNodes);
+  const links = edges
+    .map((edge) => ({
+      ...edge,
+      from: leftMap.get(edge.left),
+      to: rightMap.get(edge.right)
+    }))
+    .filter((edge) => edge.from && edge.to);
+  const maxCount = Math.max(1, ...links.map((edge) => edge.count));
+  return { left: leftNodes, right: rightNodes, links, maxCount };
+}
+
 export function fichaFigureData(project, config = {}) {
   const figure = normaliseFichaFigure(config);
-  const field = fichaFields(project).find((item) => item.id === figure.fieldId) ?? null;
+  const fields = fichaFields(project);
+  const field = fields.find((item) => item.id === figure.fieldId) ?? null;
+  const secondField = fields.find((item) => item.id === figure.secondFieldId) ?? null;
   const records = Object.values(project?.fichas ?? {});
-  if (!field) return { figure, field: null, bars: [], years: [], total: records.length };
+  const empty = {
+    figure, field: null, secondField: null, bars: [], years: [],
+    groups: [], cells: [], tree: [], network: null, total: records.length
+  };
+  if (!field) return empty;
 
   const counts = new Map();
   for (const record of records) {
@@ -38,7 +105,54 @@ export function fichaFigureData(project, config = {}) {
     const years = [...counts.entries()]
       .map(([year, count]) => ({ year, count }))
       .sort((a, b) => Number(a.year) - Number(b.year));
-    return { figure, field, bars: [], years, total: records.length };
+    return { ...empty, field, secondField, years };
+  }
+
+  if (figure.kind === 'waffle') {
+    const groups = topGroups(counts, Math.min(figure.top, 7));
+    return { ...empty, field, secondField, groups, cells: waffleCells(groups) };
+  }
+
+  if (figure.kind === 'tree' || figure.kind === 'network') {
+    const left = topGroups(counts, Math.min(figure.top, 8));
+    const right = secondField ? topGroups(
+      (() => {
+        const next = new Map();
+        for (const record of records) {
+          const value = String(fichaValue(record, secondField)).trim();
+          if (value) next.set(value, (next.get(value) ?? 0) + 1);
+        }
+        return next;
+      })(),
+      Math.min(figure.top, 8)
+    ) : [];
+    const edges = new Map();
+    if (secondField) {
+      for (const record of records) {
+        const parent = String(fichaValue(record, field)).trim();
+        const child = String(fichaValue(record, secondField)).trim();
+        if (!parent || !child) continue;
+        const key = `${parent}\u0000${child}`;
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      }
+    }
+    const edgeList = [...edges.entries()].map(([key, count]) => {
+      const [a, b] = key.split('\u0000');
+      return { left: a, right: b, count };
+    });
+    if (figure.kind === 'tree') {
+      const tree = left.map((parent) => ({
+        ...parent,
+        children: right
+          .map((child) => ({
+            ...child,
+            count: edges.get(`${parent.label}\u0000${child.label}`) ?? 0
+          }))
+          .filter((child) => child.count > 0)
+      }));
+      return { ...empty, field, secondField, tree };
+    }
+    return { ...empty, field, secondField, network: graphLayout(left, right, edgeList) };
   }
 
   const bars = [...counts.entries()]
@@ -46,9 +160,8 @@ export function fichaFigureData(project, config = {}) {
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, project?.locale ?? 'es', { numeric: true }))
     .slice(0, figure.top);
   const max = Math.max(1, ...bars.map((bar) => bar.count));
-  return { figure, field, bars: bars.map((bar) => ({ ...bar, width: (bar.count / max) * 100 })), years: [], total: records.length };
+  return { ...empty, field, secondField, bars: bars.map((bar) => ({ ...bar, width: (bar.count / max) * 100 })) };
 }
-
 
 export function timelineLayout(years = []) {
   const points = years
@@ -60,13 +173,10 @@ export function timelineLayout(years = []) {
   const max = points[points.length - 1].yearNumber;
   const span = max - min || 1;
   const maxCount = Math.max(1, ...points.map((point) => point.count));
-  const left = 64;
-  const right = 936;
-  const y = 150;
   const mapped = points.map((point) => ({
     ...point,
-    x: left + ((point.yearNumber - min) / span) * (right - left),
-    y,
+    x: 64 + ((point.yearNumber - min) / span) * 872,
+    y: 150,
     radius: 9 + (point.count / maxCount) * 12
   }));
   const step = Math.max(1, Math.ceil(points.length / 10));

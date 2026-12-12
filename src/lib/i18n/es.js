@@ -1,7 +1,7 @@
 export const es = {
   'app.name': 'cajita',
   'app.project': 'Casa sin prisa',
-  'app.version': 'Versión 1.7.0',
+  'app.version': 'Versión 1.8.0',
 
   'top.views': 'vistas',
   'top.properties': 'propiedades',
@@ -318,6 +318,10 @@ export const es = {
   'ficha.typeUrl': 'URL',
   'ficha.figure': 'visualización',
   'ficha.figureKind': 'tipo de visualización',
+  'ficha.figureWaffle': 'mosaico',
+  'ficha.figureTree': 'árbol',
+  'ficha.figureNetwork': 'red',
+  'ficha.figureSecondField': 'segundo campo',
   'ficha.figureBar': 'barras',
   'ficha.figureTimeline': 'línea de tiempo',
   'ficha.figureField': 'campo',
