@@ -2,31 +2,21 @@
   import AssetThumb from '../shell/AssetThumb.svelte';
   import FichaImageDialog from './FichaImageDialog.svelte';
   import { fontStack } from '../../lib/domain/elements.js';
-  import { fichaFields, fichaCardRows, isSafeFichaUrl } from '../../lib/domain/fichas.js';
+  import { isSafeFichaUrl } from '../../lib/domain/fichas.js';
+  import { fichaDetailView } from '../../lib/domain/ficha-detail.js';
   import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { t } from '../../lib/i18n/index.svelte.js';
 
   let { project = null, record = null } = $props();
+  let selectedImage = $state(null);
+  let imageOpen = $state(false);
   const style = $derived(resolveFichaStyle(project));
   const vars = $derived(
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`
   );
-  const fields = $derived(
-    record
-      ? fichaCardRows(project, record).filter((row) => row.field.visible !== false)
-      : []
-  );
-  let selectedImage = $state(null);
-  let imageOpen = $state(false);
-  const gallery = $derived(
-    record
-      ? [record.assetId, ...(record.assetIds ?? [])]
-          .filter(Boolean)
-          .filter((id, index, list) => list.indexOf(id) === index)
-          .map((id) => project?.assets?.[id])
-          .filter(Boolean)
-      : []
-  );
+  const view = $derived(fichaDetailView(project, record));
+  const fields = $derived(view.fields);
+  const gallery = $derived(view.images);
 </script>
 
 {#if record}

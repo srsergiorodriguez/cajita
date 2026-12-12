@@ -1,5 +1,5 @@
 import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../domain/ficha-figure.js';
-import { fichaCardRows } from '../domain/fichas.js';
+import { fichaDetailView } from '../domain/ficha-detail.js';
 import { resolveFichaStyle } from '../domain/ficha-style.js';
 
 function escapeHtml(value) {
@@ -24,19 +24,15 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
       .filter(Boolean)
       .map((record) => {
         const asset = project.assets?.[record.assetId];
-        const images = [record.assetId, ...(record.assetIds ?? [])]
-          .filter(Boolean)
-          .filter((id, index, list) => list.indexOf(id) === index)
-          .map((id) => project.assets?.[id])
-          .filter(Boolean)
-          .map((item) => ({ src: options.assetHref(project, page, item), alt: record.alt || record.label }));
+        const detail = fichaDetailView(project, record);
+        const images = detail.images.map((item) => ({ src: options.assetHref(project, page, item), alt: record.alt || record.label }));
         return {
           code: record.code,
           label: record.label,
           alt: record.alt || record.label,
           image: asset && options ? options.assetHref(project, page, asset) : '',
           images,
-          fields: fichaCardRows(project, record).map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
+          fields: detail.fields.map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
         };
       });
     groups.push({ title: label, records });

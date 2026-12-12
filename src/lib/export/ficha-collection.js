@@ -1,5 +1,5 @@
 import { fichaCollectionView } from '../domain/ficha-collection.js';
-import { fichaCardRows } from '../domain/fichas.js';
+import { fichaDetailView } from '../domain/ficha-detail.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -23,17 +23,12 @@ export function fichaCollectionHtml(project, page, element, options) {
     id: record.id,
     code: record.code,
     label: record.label,
-    images: [record.assetId, ...(record.assetIds ?? [])]
-      .filter(Boolean)
-      .filter((id, index, list) => list.indexOf(id) === index)
-      .map((id) => project.assets?.[id])
-      .filter(Boolean)
-      .map((asset) => ({
-        src: options.assetHref(project, page, asset),
-        alt: record.alt || record.label,
-        fit: project.fichaSettings?.fit ?? 'contain'
-      })),
-    fields: fichaCardRows(project, record).map((row) => ({
+    images: fichaDetailView(project, record).images.map((asset) => ({
+      src: options.assetHref(project, page, asset),
+      alt: record.alt || record.label,
+      fit: project.fichaSettings?.fit ?? 'contain'
+    })),
+    fields: fichaDetailView(project, record).fields.map((row) => ({
       label: row.label,
       value: row.value,
       type: row.field.type
