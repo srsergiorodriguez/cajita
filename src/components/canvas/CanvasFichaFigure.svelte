@@ -1,11 +1,12 @@
 <script>
   import { fontStack } from '../../lib/domain/elements.js';
+  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../../lib/domain/ficha-figure.js';
   import FichaGroupDialog from '../ficha/FichaGroupDialog.svelte';
 
   let { project, element } = $props();
   const data = $derived(fichaFigureData(project, element.figure));
-  const style = $derived(project?.fichaStyle ?? {});
+  const style = $derived(resolveFichaStyle(project));
   const vars = $derived(
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`
   );
@@ -31,11 +32,11 @@
   {:else if data.figure.kind === 'waffle'}
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     <div class="waffle">
-      {#each data.cells as group, index (index)}<button type="button" class="cell" style:background={colorAt(group)} aria-label={data.groups[group]?.label} onclick={() => openGroup(data.groups[group]?.label, data.groups[group]?.items)}></button>{/each}
+      {#each data.cells as group, index (index)}<button type="button" class="cell" data-ficha-interactive style:background={colorAt(group)} aria-label={data.groups[group]?.label} onclick={() => openGroup(data.groups[group]?.label, data.groups[group]?.items)}></button>{/each}
     </div>
     <div class="legend">
       {#each data.groups as group, index (group.label)}
-        <button type="button" class="legend-item" onclick={() => openGroup(group.label, group.items)}><i style:background={colorAt(index)}></i>{group.label} <b>{group.count}</b></button>
+        <button type="button" class="legend-item" data-ficha-interactive onclick={() => openGroup(group.label, group.items)}><i style:background={colorAt(index)}></i>{group.label} <b>{group.count}</b></button>
       {/each}
     </div>
   {:else if data.figure.kind === 'tree'}
@@ -45,13 +46,13 @@
         {#each treeLayout.links as link, index (index)}
           <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" />
         {/each}
-        {#each treeLayout.nodes as node (node)}
-          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}>
+        {#each treeLayout.nodes as node (node.id)}
+          <g class="node" role="button" tabindex="0" data-ficha-interactive onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}>
             <circle cx={node.x} cy={node.y} r={node.r} fill={colorAt(Math.min(node.depth, colors.length - 1))} />
             {#if node.children?.length}
-              <text x={node.x - node.r - 6} y={node.y + 4} text-anchor="end" font-size="18" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text>
+              <text x={node.x - node.r - 6} y={node.y + 4} text-anchor="end" font-size="18" fill="currentColor">{node.label}</text>
             {:else}
-              <text x={node.x + node.r + 6} y={node.y + 4} font-size="18" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text>
+              <text x={node.x + node.r + 6} y={node.y + 4} font-size="18" fill="currentColor">{node.label}</text>
             {/if}
             <text x={node.children?.length ? node.x - node.r - 6 : node.x + node.r + 6} y={node.y + 20} text-anchor={node.children?.length ? 'end' : 'start'} font-size="14" fill="currentColor" opacity=".55">{node.count}</text>
           </g>
@@ -68,10 +69,10 @@
           <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} stroke={accent} stroke-opacity={0.18 + (link.count / data.network.maxCount) * 0.55} stroke-width={1 + (link.count / data.network.maxCount) * 4} fill="none" />
         {/each}
         {#each data.network.left as node (node.label)}
-          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g class="node" role="button" tabindex="0" data-ficha-interactive onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
         {#each data.network.right as node (node.label)}
-          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label.length > 24 ? node.label.slice(0, 23) + '…' : node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g class="node" role="button" tabindex="0" data-ficha-interactive onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
       </svg>
     {:else}
@@ -97,7 +98,7 @@
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     <div class="bars">
       {#each data.bars as bar (bar.label)}
-        <button type="button" class="row" onclick={() => openGroup(bar.label, bar.items)}><span>{bar.label}</span><i><b style:width={`${bar.width}%`}></b></i><em>{bar.count}</em></button>
+        <button type="button" class="row" data-ficha-interactive onclick={() => openGroup(bar.label, bar.items)}><span>{bar.label}</span><i><b style:width={`${bar.width}%`}></b></i><em>{bar.count}</em></button>
       {/each}
     </div>
   {/if}

@@ -32,3 +32,8 @@ export function normaliseFichaStyle(raw = {}) {
     )
   };
 }
+
+
+export function resolveFichaStyle(project) {
+  return normaliseFichaStyle(project?.fichaStyle ?? DEFAULT_FICHA_STYLE);
+}

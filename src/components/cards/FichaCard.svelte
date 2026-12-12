@@ -2,10 +2,10 @@
   import { t } from '../../lib/i18n/index.svelte.js';
   import { META_FIELDS, hasMetaContent } from '../../lib/domain/links.js';
   import { fontStack } from '../../lib/domain/elements.js';
-  import { normaliseFichaStyle } from '../../lib/domain/ficha-style.js';
+  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
 
   let { element, open = false, project = null } = $props();
-  const fichaStyle = $derived(normaliseFichaStyle(project?.fichaStyle));
+  const fichaStyle = $derived(resolveFichaStyle(project));
   const styleVars = $derived(
     `--ficha-bg:${fichaStyle.background};--ficha-ink:${fichaStyle.ink};--ficha-accent:${fichaStyle.accent};--ficha-border:${fichaStyle.borderWidth}px;--ficha-radius:${fichaStyle.radius}px;--ficha-heading:${fontStack(project, fichaStyle.headingFont)};--ficha-body:${fontStack(project, fichaStyle.bodyFont)}`
   );

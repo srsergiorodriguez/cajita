@@ -202,6 +202,8 @@ export const en = {
   'ficha.csvImported': '{count} fichas imported.',
   'ficha.csvEmpty': 'The file could not be read.',
   'ficha.fit': 'image fit',
+  'ficha.previousPage': 'previous page',
+  'ficha.nextPage': 'next page',
   'ficha.pageStatus': 'page {page} of {pages}',
   'ficha.movable': 'allow moving fichas on the published site',
   'ficha.movableHint': 'Fichas can be dragged or moved with the arrow keys. Positions reset on reload and are not stored.',

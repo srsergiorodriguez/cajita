@@ -434,6 +434,7 @@
 
   function startDrag(event, element) {
     if (event.button !== 0 || element.locked) return;
+    if (event.target?.closest?.('[data-ficha-interactive]')) return;
     event.preventDefault();
     event.stopPropagation();
     selectElement(element.id, { additive: event.shiftKey });

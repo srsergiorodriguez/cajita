@@ -3,11 +3,11 @@
   import FichaImageDialog from './FichaImageDialog.svelte';
   import { fontStack } from '../../lib/domain/elements.js';
   import { fichaFields, fichaCardRows, isSafeFichaUrl } from '../../lib/domain/fichas.js';
-  import { normaliseFichaStyle } from '../../lib/domain/ficha-style.js';
+  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { t } from '../../lib/i18n/index.svelte.js';
 
   let { project = null, record = null } = $props();
-  const style = $derived(normaliseFichaStyle(project?.fichaStyle));
+  const style = $derived(resolveFichaStyle(project));
   const vars = $derived(
     `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`
   );

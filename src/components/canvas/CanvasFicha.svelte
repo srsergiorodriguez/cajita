@@ -30,6 +30,7 @@
   <button
     type="button"
     class="ficha-detail-button"
+    data-ficha-interactive
     aria-label={t('ficha.viewDetail')}
     onpointerdown={(event) => event.stopPropagation()}
     onclick={(event) => { event.stopPropagation(); detailOpen = true; }}

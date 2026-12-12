@@ -23,7 +23,7 @@
     updateFichaRecord
   } from '../../lib/state/project.svelte.js';
   import { BUILTIN_FONTS } from '../../lib/domain/elements.js';
-  import { DEFAULT_FICHA_STYLE } from '../../lib/domain/ficha-style.js';
+  import { DEFAULT_FICHA_STYLE, resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { colorForToken } from '../../lib/domain/design.js';
   import {
     createFichaField,
@@ -76,7 +76,7 @@
   let showCodeDraft = $state(true);
 
   const project = $derived(session.project);
-  const fichaStyle = $derived(project?.fichaStyle ?? DEFAULT_FICHA_STYLE);
+  const fichaStyle = $derived(resolveFichaStyle(project));
   const styleFonts = BUILTIN_FONTS.map((font) => ({ value: font.id, label: font.label }));
   const fields = $derived(project?.fichaSchema?.fields ?? []);
   const records = $derived(

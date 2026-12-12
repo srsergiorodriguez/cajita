@@ -205,6 +205,8 @@ export const es = {
   'ficha.csvImported': 'Se importaron {count} fichas.',
   'ficha.csvEmpty': 'No se pudo leer el archivo.',
   'ficha.fit': 'encaje de imagen',
+  'ficha.previousPage': 'página anterior',
+  'ficha.nextPage': 'página siguiente',
   'ficha.pageStatus': 'página {page} de {pages}',
   'ficha.movable': 'permitir mover las fichas en el sitio publicado',
   'ficha.movableHint': 'Las fichas se pueden arrastrar o mover con las flechas. Las posiciones se reinician al recargar; no se guardan.',

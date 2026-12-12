@@ -8,7 +8,7 @@ import { embedProvider, embedSrc } from '../domain/embeds.js';
 import { shapeSvg } from '../domain/shapes.js';
 import { maskClipPath } from '../domain/mask.js';
 import { HTML_SANDBOX } from '../domain/html.js';
-import { DEFAULT_FICHA_STYLE, normaliseFichaStyle } from '../domain/ficha-style.js';
+import { resolveFichaStyle } from '../domain/ficha-style.js';
 import { fichaCardRows, isSafeFichaUrl } from '../domain/fichas.js';
 import { FICHA_MOVE_SCRIPT } from './ficha-move.js';
 import { AUDIO_PLAYER_SCRIPT } from './audio-player.js';
@@ -85,7 +85,7 @@ export function siteCss(project, { fontFaces = [], preview = false } = {}) {
   const theme = project.theme ?? {};
   const stage = project.stage ?? {};
   const ratio = (stage.width || 1200) / (stage.height || 800);
-  const fichaStyle = normaliseFichaStyle(project.fichaStyle ?? DEFAULT_FICHA_STYLE);
+  const fichaStyle = resolveFichaStyle(project);
   const fichaHeading = BUILTIN_FAMILIES[fichaStyle.headingFont] ?? BUILTIN_FAMILIES.fraunces;
   const fichaBody = BUILTIN_FAMILIES[fichaStyle.bodyFont] ?? BUILTIN_FAMILIES['space-mono'];
   const fonts = fontFaces

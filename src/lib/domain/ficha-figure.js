@@ -273,9 +273,15 @@ export function fichaFigureColors(project, count = 4) {
 export function dendrogramLayout(tree = []) {
   let leafIndex = 0;
   let maxDepth = 0;
+  let sequence = 0;
   const nodes = [];
+  const labelWidths = [];
+  const estimate = (label) => String(label ?? '').length * 18 * 0.62 + 24;
   function measure(node, depth) {
     maxDepth = Math.max(maxDepth, depth);
+    labelWidths[depth] = Math.max(labelWidths[depth] ?? 0, estimate(node.label));
+    node.depth = depth;
+    node.id = `tree-${sequence++}`;
     const children = node.children ?? [];
     if (!children.length) {
       node.y = leafIndex++;
@@ -283,14 +289,17 @@ export function dendrogramLayout(tree = []) {
       children.forEach((child) => measure(child, depth + 1));
       node.y = children.reduce((sum, child) => sum + child.y, 0) / children.length;
     }
-    node.depth = depth;
     nodes.push(node);
   }
   tree.forEach((node) => measure(node, 0));
   const leaves = Math.max(1, leafIndex);
+  const left = Math.max(120, (labelWidths[0] ?? 0) + 24);
+  const right = Math.max(120, (labelWidths[maxDepth] ?? 0) + 24);
+  const plot = Math.max(320, maxDepth * 210);
+  const width = left + plot + right;
   const height = Math.max(240, leaves * 42);
   nodes.forEach((node) => {
-    node.x = 300 + (node.depth / Math.max(1, maxDepth)) * 400;
+    node.x = maxDepth ? left + (node.depth / maxDepth) * plot : left;
     node.y = 30 + (node.y / Math.max(1, leaves - 1 || 1)) * (height - 60);
     node.r = 6 + Math.min(8, Math.log2(node.count + 1) * 2);
   });
@@ -302,5 +311,5 @@ export function dendrogramLayout(tree = []) {
     }
   }
   tree.forEach(connect);
-  return { nodes, links, height, width: 1000 };
+  return { nodes, links, height, width };
 }
