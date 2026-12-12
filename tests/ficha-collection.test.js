@@ -4,6 +4,7 @@ import { createFichaField, createFichaRecord } from '../src/lib/domain/fichas.js
 import { createElement } from '../src/lib/domain/elements.js';
 import {
   fichaCollectionRecords,
+  fichaCollectionPage,
   fichaCollectionView,
   foldFichaText,
   normaliseFichaCollection
@@ -61,6 +62,15 @@ describe('ficha collection', () => {
     expect(card.search).toContain('antonin');
     expect(card.filters.fld_author).toBe('munoz');
     expect(view.filterFields[0].values).toContain('Muñoz');
+  });
+
+  it('shares filtering and pagination with the editor', () => {
+    const project = fixture();
+    const view = fichaCollectionView(project, { pageSize: 1, filterFieldIds: ['fld_author'] });
+    const page = fichaCollectionPage(view, { query: 'casa', filters: { fld_author: 'sergio' } });
+    expect(page.records.map((record) => record.label)).toEqual(['Casa']);
+    expect(page.pages).toBe(1);
+    expect(page.pageCards).toHaveLength(1);
   });
 
   it('exports searchable cards and filter controls', () => {

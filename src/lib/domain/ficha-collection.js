@@ -84,3 +84,31 @@ export function fichaCollectionView(project, config = {}) {
   }));
   return { config: clean, fields, records, filterFields, cards };
 }
+
+
+export function filterFichaCollection(view, { query = '', filters = {} } = {}) {
+  const needle = foldFichaText(query);
+  return view.cards.filter((card) => {
+    if (needle && !card.search.includes(needle)) return false;
+    for (const [fieldId, value] of Object.entries(filters)) {
+      if (!value) continue;
+      if (card.filters[fieldId] !== foldFichaText(value)) return false;
+    }
+    return true;
+  });
+}
+
+export function fichaCollectionPage(view, { page = 0, query = '', filters = {} } = {}) {
+  const cards = filterFichaCollection(view, { query, filters });
+  const pageSize = view.config.pageSize;
+  const pages = Math.max(1, Math.ceil(cards.length / pageSize));
+  const current = Math.min(Math.max(0, page), pages - 1);
+  return {
+    cards,
+    records: cards.map((card) => card.record),
+    pageCards: cards.slice(current * pageSize, (current + 1) * pageSize),
+    page: current,
+    pages,
+    total: cards.length
+  };
+}

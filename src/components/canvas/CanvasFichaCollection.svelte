@@ -3,7 +3,7 @@
   import { fontStack } from '../../lib/domain/elements.js';
   import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
   import { t } from '../../lib/i18n/index.svelte.js';
-  import { fichaCollectionView, foldFichaText } from '../../lib/domain/ficha-collection.js';
+  import { fichaCollectionPage, fichaCollectionView, foldFichaText } from '../../lib/domain/ficha-collection.js';
   import FichaDetailDialog from '../ficha/FichaDetailDialog.svelte';
   import Icon from '../ui/Icon.svelte';
 
@@ -16,13 +16,10 @@
   const view = $derived(fichaCollectionView(project, element.collection));
   const config = $derived(view.config);
   const fields = $derived(view.filterFields);
-  const filteredCards = $derived(view.cards.filter((card) =>
-    (!query || card.search.includes(foldFichaText(query))) &&
-    fields.every(({ field }) => !filters[field.id] || card.filters[field.id] === filters[field.id])
-  ));
-  const records = $derived(filteredCards.map((card) => card.record));
-  const pages = $derived(Math.max(1, Math.ceil(records.length / config.pageSize)));
-  const pageRecords = $derived(records.slice(page * config.pageSize, (page + 1) * config.pageSize));
+  const pageView = $derived(fichaCollectionPage(view, { page, query, filters }));
+  const records = $derived(pageView.records);
+  const pageRecords = $derived(pageView.pageCards.map((card) => card.record));
+  const pages = $derived(pageView.pages);
   const cardRows = $derived(new Map(view.cards.map((card) => [card.record.id, card.rows])));
   const style = $derived(resolveFichaStyle(project));
   const vars = $derived(
@@ -35,7 +32,7 @@
     return cardRows.get(record.id) ?? [];
   }
 
-  $effect(() => { if (page >= pages) page = Math.max(0, pages - 1); });
+  $effect(() => { if (page >= pages) page = pages - 1; });
   $effect(() => { query; filters; page = 0; });
 </script>
 
