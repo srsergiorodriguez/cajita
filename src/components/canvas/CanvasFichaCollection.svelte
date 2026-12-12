@@ -79,7 +79,9 @@
     const change = (event) => {
       const filter = event.target.closest('[data-ficha-filter]');
       if (!filter) return;
-      filters = { ...filters, [filter.getAttribute('data-ficha-filter')]: filter.value };
+      const key = filter.getAttribute('data-ficha-filter');
+      const field = view.filterFields.find((entry) => entry.field.key === key)?.field;
+      filters = { ...filters, [field?.id ?? key]: filter.value };
       currentPage = 0;
     };
     const keydown = (event) => {

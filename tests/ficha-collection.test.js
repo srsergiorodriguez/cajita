@@ -10,6 +10,7 @@ import {
   normaliseFichaCollection
 } from '../src/lib/domain/ficha-collection.js';
 import { buildSite } from '../src/lib/export/site.js';
+import { fichaCollectionHtml } from '../src/lib/export/ficha-collection.js';
 
 function fixture() {
   const project = createProject({ title: 'Archivo', locale: 'es' });
@@ -71,6 +72,23 @@ describe('ficha collection', () => {
     expect(page.records.map((record) => record.label)).toEqual(['Casa']);
     expect(page.pages).toBe(1);
     expect(page.pageCards).toHaveLength(1);
+  });
+
+  it('renders the editor preview from the canonical collection renderer', () => {
+    const project = fixture();
+    const element = createElement('fichaCollection', {
+      project,
+      page: project.pages[0],
+      collection: { filterFieldIds: ['fld_author'], pageSize: 1 }
+    });
+    const html = fichaCollectionHtml(project, project.pages[0], element, {
+      preview: true,
+      state: { query: 'casa', filters: {}, page: 0 },
+      assetHref: () => ''
+    });
+    expect(html).toContain('ficha-archive');
+    expect(html).toContain('data-ficha-interactive');
+    expect(html).not.toContain('data-ficha-dialog');
   });
 
   it('wires interactive figure and detail scripts into export', () => {
