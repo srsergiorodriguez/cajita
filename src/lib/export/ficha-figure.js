@@ -25,12 +25,13 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
       .map((record) => {
         const asset = project.assets?.[record.assetId];
         const detail = fichaDetailView(project, record);
-        const images = detail.images.map((item) => ({ src: options.assetHref(project, page, item), alt: record.alt || record.label }));
+        const images = detail.images.map((item) => ({ src: options?.assetHref ? options.assetHref(project, page, item) : '', alt: record.alt || record.label }));
         return {
+          id: record.id,
           code: record.code,
           label: record.label,
           alt: record.alt || record.label,
-          image: asset && options ? options.assetHref(project, page, asset) : '',
+          image: asset && options?.assetHref ? options.assetHref(project, page, asset) : '',
           images,
           fields: detail.fields.map((row) => ({ label: row.label, value: row.value, type: row.field.type }))
         };
@@ -50,7 +51,7 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
   if (data.figure.kind === 'waffle') {
     if (!data.groups.length) return `<div class="ficha-figure ficha-figure--empty"><p>${es ? 'Sin datos.' : 'No data.'}</p></div>`;
     const groupIndexes = data.groups.map((group) => groupFor(group.label, group.items));
-    return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-waffle">${data.cells.map((group) => `<button type="button" class="ficha-waffle-cell" data-ficha-group="${groupIndexes[group]}" style="background:${escapeHtml(colorAt(group))}"></button>`).join('')}</div><div class="ficha-legend">${data.groups.map((group, index) => `<button type="button" class="ficha-legend-item" data-ficha-group="${groupIndexes[index]}"><i style="background:${escapeHtml(colorAt(index))}"></i>${escapeHtml(group.label)} <b>${group.count}</b></button>`).join('')}</div></div>`);
+    return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-waffle">${data.cells.map((group) => `<button type="button" class="ficha-waffle-cell" data-ficha-interactive data-ficha-group="${groupIndexes[group]}" style="background:${escapeHtml(colorAt(group))}"></button>`).join('')}</div><div class="ficha-legend">${data.groups.map((group, index) => `<button type="button" class="ficha-legend-item" data-ficha-interactive data-ficha-group="${groupIndexes[index]}"><i style="background:${escapeHtml(colorAt(index))}"></i>${escapeHtml(group.label)} <b>${group.count}</b></button>`).join('')}</div></div>`);
   }
 
   if (data.figure.kind === 'tree') {
@@ -59,7 +60,7 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
     const indexes = new Map();
     layout.nodes.forEach((node) => indexes.set(node, groupFor(`${node.label} · ${node.depth + 1}`, node.items)));
     const links = layout.links.map((link) => `<path d="M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" />`).join('');
-    const nodes = layout.nodes.map((node) => `<g class="ficha-tree-node" role="button" tabindex="0" data-ficha-group="${indexes.get(node)}"><circle cx="${node.x}" cy="${node.y}" r="${node.r}" fill="${escapeHtml(colorAt(Math.min(node.depth, colors.length - 1)))}" />${node.children?.length ? `<text x="${node.x - node.r - 6}" y="${node.y + 4}" text-anchor="end" font-size="18" fill="currentColor">${escapeHtml(node.label)}</text>` : `<text x="${node.x + node.r + 6}" y="${node.y + 4}" font-size="18" fill="currentColor">${escapeHtml(node.label)}</text>`}<text x="${node.x + (node.children?.length ? -node.r - 6 : node.r + 6)}" y="${node.y + 20}" text-anchor="${node.children?.length ? 'end' : 'start'}" font-size="14" fill="currentColor" opacity=".55">${node.count}</text></g>`).join('');
+    const nodes = layout.nodes.map((node) => `<g class="ficha-tree-node" role="button" tabindex="0" data-ficha-interactive data-ficha-group="${indexes.get(node)}"><circle cx="${node.x}" cy="${node.y}" r="${node.r}" fill="${escapeHtml(colorAt(Math.min(node.depth, colors.length - 1)))}" />${node.children?.length ? `<text x="${node.x - node.r - 6}" y="${node.y + 4}" text-anchor="end" font-size="18" fill="currentColor">${escapeHtml(node.label)}</text>` : `<text x="${node.x + node.r + 6}" y="${node.y + 4}" font-size="18" fill="currentColor">${escapeHtml(node.label)}</text>`}<text x="${node.x + (node.children?.length ? -node.r - 6 : node.r + 6)}" y="${node.y + 20}" text-anchor="${node.children?.length ? 'end' : 'start'}" font-size="14" fill="currentColor" opacity=".55">${node.count}</text></g>`).join('');
     return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><svg class="ficha-figure-tree" viewBox="0 0 ${layout.width} ${layout.height}" preserveAspectRatio="xMidYMid meet">${links}${nodes}</svg></div>`);
   }
 
@@ -68,7 +69,7 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
     const network = data.network;
     const leftIndexes = network.left.map((node) => groupFor(node.label, node.items));
     const links = network.links.map((link) => `<path d="M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}" stroke="${escapeHtml(accent)}" stroke-opacity="${0.18 + (link.count / network.maxCount) * 0.55}" stroke-width="${1 + (link.count / network.maxCount) * 4}" fill="none" />`).join('');
-    const nodes = [...network.left.map((node, index) => `<g class="ficha-sankey-node" role="button" tabindex="0" data-ficha-group="${leftIndexes[index]}"><circle cx="${node.x}" cy="${node.y}" r="${node.radius}" fill="${escapeHtml(accent)}" /><text x="${node.x - node.radius - 8}" y="${node.y + 4}" text-anchor="end" font-size="24" fill="currentColor">${escapeHtml(node.label)}</text><text x="${node.x - node.radius - 8}" y="${node.y + 20}" text-anchor="end" font-size="18" fill="currentColor" opacity=".6">${node.count}</text></g>`), ...network.right.map((node) => `<g><circle cx="${node.x}" cy="${node.y}" r="${node.radius}" fill="${escapeHtml(project.palette?.[1] ?? accent)}" /><text x="${node.x + node.radius + 8}" y="${node.y + 4}" font-size="24" fill="currentColor">${escapeHtml(node.label)}</text><text x="${node.x + node.radius + 8}" y="${node.y + 20}" font-size="18" fill="currentColor" opacity=".6">${node.count}</text></g>`)].join('');
+    const nodes = [...network.left.map((node, index) => `<g class="ficha-sankey-node" role="button" tabindex="0" data-ficha-interactive data-ficha-group="${leftIndexes[index]}"><circle cx="${node.x}" cy="${node.y}" r="${node.radius}" fill="${escapeHtml(accent)}" /><text x="${node.x - node.radius - 8}" y="${node.y + 4}" text-anchor="end" font-size="24" fill="currentColor">${escapeHtml(node.label)}</text><text x="${node.x - node.radius - 8}" y="${node.y + 20}" text-anchor="end" font-size="18" fill="currentColor" opacity=".6">${node.count}</text></g>`), ...network.right.map((node) => `<g><circle cx="${node.x}" cy="${node.y}" r="${node.radius}" fill="${escapeHtml(project.palette?.[1] ?? accent)}" /><text x="${node.x + node.radius + 8}" y="${node.y + 4}" font-size="24" fill="currentColor">${escapeHtml(node.label)}</text><text x="${node.x + node.radius + 8}" y="${node.y + 20}" font-size="18" fill="currentColor" opacity=".6">${node.count}</text></g>`)].join('');
     return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><svg class="ficha-figure-network" viewBox="0 0 1000 400">${links}${nodes}</svg></div>`);
   }
 
@@ -78,5 +79,5 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
   }
 
   const indexes = data.bars.map((bar) => groupFor(bar.label, bar.items));
-  return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(resolveFichaStyle(project).accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-figure-bars">${data.bars.map((bar, index) => `<button type="button" class="ficha-figure-row" data-ficha-group="${indexes[index]}"><span>${escapeHtml(bar.label)}</span><i><b style="width:${bar.width}%"></b></i><em>${bar.count}</em></button>`).join('')}</div></div>`);
+  return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(resolveFichaStyle(project).accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-figure-bars">${data.bars.map((bar, index) => `<button type="button" class="ficha-figure-row" data-ficha-interactive data-ficha-group="${indexes[index]}"><span>${escapeHtml(bar.label)}</span><i><b style="width:${bar.width}%"></b></i><em>${bar.count}</em></button>`).join('')}</div></div>`);
 }

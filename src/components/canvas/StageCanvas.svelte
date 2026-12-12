@@ -649,7 +649,7 @@
                   aspect={element.frame.w / element.frame.h}
                 />
               {:else if element.type === 'fichaCollection'}
-                <CanvasFichaCollection project={session.project} {element} />
+                <CanvasFichaCollection project={session.project} {element} {page} />
               {:else if element.type === 'fichaFigure'}
                 <CanvasFichaFigure project={session.project} {element} />
               {:else if element.type === 'ficha'}

@@ -1,107 +1,118 @@
 <script>
-  import AssetThumb from '../shell/AssetThumb.svelte';
-  import { fontStack } from '../../lib/domain/elements.js';
-  import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
-  import { t } from '../../lib/i18n/index.svelte.js';
-  import { fichaCollectionPage, fichaCollectionView, foldFichaText } from '../../lib/domain/ficha-collection.js';
-  import { FICHA_COLLECTION_CSS } from '../../lib/export/ficha-collection-css.js';
   import FichaDetailDialog from '../ficha/FichaDetailDialog.svelte';
+  import { fichaCollectionHtml } from '../../lib/export/ficha-collection.js';
+  import { FICHA_COLLECTION_CSS } from '../../lib/export/ficha-collection-css.js';
+  import { fichaCollectionView } from '../../lib/domain/ficha-collection.js';
+  import { assetUrl } from '../../lib/state/asset-urls.svelte.js';
+  import { tick } from 'svelte';
 
-  let { project, element } = $props();
-  let detailRecord = $state(null);
-  let detailRecordOpen = $state(false);
+  let { project, element, page = null } = $props();
+  let host = $state(null);
   let query = $state('');
   let filters = $state({});
-  let page = $state(0);
+  let currentPage = $state(0);
+  let detailRecord = $state(null);
+  let detailRecordOpen = $state(false);
+  let assetMap = $state({});
+  let restoreFocus = $state(null);
+
   const view = $derived(fichaCollectionView(project, element.collection));
-  const config = $derived(view.config);
-  const fields = $derived(view.filterFields);
-  const pageView = $derived(fichaCollectionPage(view, { page, query, filters }));
-  const records = $derived(pageView.records);
-  const pageRecords = $derived(pageView.pageCards.map((card) => card.record));
-  const pages = $derived(pageView.pages);
-  const cardRows = $derived(new Map(view.cards.map((card) => [card.record.id, card.rows])));
-  const style = $derived(resolveFichaStyle(project));
-  const vars = $derived(
-    `--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)};--ficha-columns:${config.columns}`
+  const html = $derived(
+    fichaCollectionHtml(project, page, element, {
+      preview: true,
+      state: { query, filters, page: currentPage },
+      assetHref: (_project, _page, asset) => assetMap[asset.id] ?? ''
+    })
   );
-  function assetFor(record) {
-    return project?.assets?.[record.assetId] ?? null;
+
+  $effect(() => {
+    const ids = new Set();
+    for (const record of view.records) {
+      if (record.assetId) ids.add(record.assetId);
+      for (const assetId of record.assetIds ?? []) ids.add(assetId);
+    }
+    let cancelled = false;
+    Promise.all(
+      [...ids].map(async (assetId) => [assetId, await assetUrl(project.id, assetId)])
+    ).then((entries) => {
+      if (!cancelled) assetMap = Object.fromEntries(entries);
+    });
+    return () => { cancelled = true; };
+  });
+
+  $effect(() => {
+    html;
+    if (!restoreFocus) return;
+    const focus = restoreFocus;
+    restoreFocus = null;
+    tick().then(() => {
+      const input = host?.querySelector(focus.selector);
+      if (!input) return;
+      input.focus();
+      const position = Math.min(focus.position, input.value.length);
+      input.setSelectionRange(position, position);
+    });
+  });
+
+  function events(node) {
+    const click = (event) => {
+      const card = event.target.closest('[data-ficha-open]');
+      if (card) {
+        event.stopPropagation();
+        detailRecord = project.fichas?.[card.getAttribute('data-ficha-open')] ?? null;
+        if (detailRecord) detailRecordOpen = true;
+        return;
+      }
+      const pager = event.target.closest('[data-ficha-preview-page]');
+      if (pager) {
+        event.stopPropagation();
+        currentPage = Math.max(0, currentPage + (pager.getAttribute('data-ficha-preview-page') === 'next' ? 1 : -1));
+      }
+    };
+    const input = (event) => {
+      if (event.target.matches('[data-ficha-search]')) {
+        query = event.target.value;
+        currentPage = 0;
+        restoreFocus = { selector: '[data-ficha-search]', position: event.target.selectionStart ?? query.length };
+      }
+    };
+    const change = (event) => {
+      const filter = event.target.closest('[data-ficha-filter]');
+      if (!filter) return;
+      filters = { ...filters, [filter.getAttribute('data-ficha-filter')]: filter.value };
+      currentPage = 0;
+    };
+    const keydown = (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const card = event.target.closest('[data-ficha-open]');
+      if (!card) return;
+      event.preventDefault();
+      detailRecord = project.fichas?.[card.getAttribute('data-ficha-open')] ?? null;
+      if (detailRecord) detailRecordOpen = true;
+    };
+    node.addEventListener('click', click);
+    node.addEventListener('input', input);
+    node.addEventListener('change', change);
+    node.addEventListener('keydown', keydown);
+    return {
+      destroy() {
+        node.removeEventListener('click', click);
+        node.removeEventListener('input', input);
+        node.removeEventListener('change', change);
+        node.removeEventListener('keydown', keydown);
+      }
+    };
   }
-  function rows(record) {
-    return cardRows.get(record.id) ?? [];
-  }
-  $effect(() => { if (page >= pages) page = pages - 1; });
-  $effect(() => { query; filters; page = 0; });
 </script>
 
 {@html `<style>${FICHA_COLLECTION_CSS}</style>`}
-<div class="ficha-archive ficha-archive--{config.view}" style={vars}>
-  {#if config.search || fields.length}
-    <div class="ficha-archive-toolbar">
-      {#if config.search}
-        <input data-ficha-interactive type="search" placeholder={t('ficha.collectionSearchPlaceholder')} bind:value={query} />
-      {/if}
-      {#each fields as { field, values } (field.id)}
-        <label class="ficha-archive-filter">
-          {field.label}
-          <select data-ficha-interactive value={filters[field.id] ?? ''} onchange={(event) => (filters = { ...filters, [field.id]: event.currentTarget.value })}>
-            <option value="">{t('ficha.collectionAll')}</option>
-            {#each values as value (value)}<option value={foldFichaText(value)}>{value}</option>{/each}
-          </select>
-        </label>
-      {/each}
-      <span class="ficha-archive-count">{t('ficha.collectionCount', { count: records.length })}</span>
-    </div>
-  {/if}
-  {#if records.length}
-    <div class="ficha-archive-grid">
-      {#each pageRecords as record (record.id)}
-        <div
-          class="ficha-archive-card"
-          data-ficha-interactive
-          role="button"
-          tabindex="0"
-          onclick={(event) => { event.stopPropagation(); detailRecord = record; detailRecordOpen = true; }}
-          onkeydown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              detailRecord = record;
-              detailRecordOpen = true;
-            }
-          }}
-        >
-          {#if assetFor(record)}
-            <div class="ficha-archive-image"><AssetThumb asset={assetFor(record)} projectId={project.id} fit={project.fichaSettings?.fit ?? 'contain'} bare /></div>
-          {:else}
-            <div class="ficha-archive-image ficha-archive-image--empty">ficha</div>
-          {/if}
-          <div class="ficha-archive-copy">
-            {#if config.showCode}<span class="ficha-archive-code">{record.code}</span>{/if}
-            <strong>{record.label}</strong>
-            {#if rows(record).length}
-              <dl>
-                {#each rows(record) as row (row.field.id)}
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-                {/each}
-              </dl>
-            {/if}
-          </div>
-        </div>
-      {/each}
-    </div>
-  {:else}
-    <p class="ficha-archive-empty">{config.emptyText || t('ficha.collectionEmptyDefault')}</p>
-  {/if}
-  {#if pages > 1}
-    <div class="ficha-archive-pager">
-      <button type="button" data-ficha-interactive disabled={page === 0} onclick={(event) => { event.stopPropagation(); page -= 1; }} aria-label={t('ficha.previousPage')}>←</button>
-      <span>{t('ficha.pageStatus', { page: page + 1, pages })}</span>
-      <button type="button" data-ficha-interactive disabled={page >= pages - 1} onclick={(event) => { event.stopPropagation(); page += 1; }} aria-label={t('ficha.nextPage')}>→</button>
-    </div>
-  {/if}
+<div class="ficha-collection-host" bind:this={host} use:events>
+  {@html html}
 </div>
 {#if detailRecord}
   <FichaDetailDialog bind:open={detailRecordOpen} project={project} record={detailRecord} />
 {/if}
+
+<style>
+  .ficha-collection-host { width: 100%; height: 100%; }
+</style>
