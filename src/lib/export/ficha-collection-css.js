@@ -8,6 +8,7 @@ export const FICHA_COLLECTION_CSS = `.ficha-archive{display:flex;flex-direction:
 .ficha-archive--list .ficha-archive-card,.ficha-archive--table .ficha-archive-card{grid-template-columns:22% minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
 .ficha-archive--list .ficha-archive-image,.ficha-archive--table .ficha-archive-image{width:100%;height:100%;}
 .ficha-archive-grid{display:grid;grid-template-columns:repeat(var(--ficha-columns,3),minmax(0,1fr));gap:1.2cqw;align-content:start;overflow:auto;min-height:0;padding-right:.4cqw;}
+.ficha-archive--grid .ficha-archive-card,.ficha-archive--list .ficha-archive-card{border:0;}
 .ficha-archive-card{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;overflow:hidden;border:var(--ficha-border) solid var(--ficha-accent);border-radius:var(--ficha-radius);background:var(--ficha-bg);color:var(--ficha-ink);}
 .ficha-archive-card[hidden],.ficha-archive-row[hidden]{display:none;}
 .ficha-archive-table-wrap{overflow:auto;min-height:0;flex:1;border:1px solid color-mix(in srgb,var(--ficha-accent) 30%,transparent);}
