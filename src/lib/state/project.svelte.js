@@ -874,10 +874,12 @@ export function applyTextStyleToElement(elementId, styleId) {
 
 export function resetPalette() {
   return runCommand('restaurar paleta', (draft) => {
-    (draft.palette ?? []).forEach((_, index) => {
-      updatePaletteReferences(draft, index, DEFAULT_PALETTE[index]);
+    DEFAULT_PALETTE.forEach((color, index) => {
+      updatePaletteReferences(draft, index, color);
     });
     draft.palette = [...DEFAULT_PALETTE];
+    draft.siteBackground = DEFAULT_PALETTE[0];
+    draft.siteBackgroundToken = 'background';
   });
 }
 
