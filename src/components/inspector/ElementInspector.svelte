@@ -533,13 +533,13 @@
     <Section label={t('ficha.figure')}>
       <Select
         label={t('ficha.figureKind')}
-        value={element.figure?.kind ?? 'bar'}
+        value={element.figure?.kind === 'network' ? 'sankey' : (element.figure?.kind ?? 'bar')}
         options={[
           { value: 'bar', label: t('ficha.figureBar') },
           { value: 'timeline', label: t('ficha.figureTimeline') },
           { value: 'waffle', label: t('ficha.figureWaffle') },
           { value: 'tree', label: t('ficha.figureTree') },
-          { value: 'network', label: t('ficha.figureNetwork') }
+          { value: 'sankey', label: t('ficha.figureSankey') }
         ]}
         onchange={(kind) => setField('figure', { ...(element.figure ?? {}), kind })}
       />
@@ -552,7 +552,7 @@
         ]}
         onchange={(fieldId) => setField('figure', { ...(element.figure ?? {}), fieldId })}
       />
-      {#if ['tree', 'network'].includes(element.figure?.kind)}
+      {#if ['tree', 'sankey', 'network'].includes(element.figure?.kind)}
         <Select
           label={t('ficha.figureSecondField')}
           value={element.figure?.secondFieldId ?? ''}

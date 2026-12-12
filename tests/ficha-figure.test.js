@@ -47,9 +47,11 @@ describe('ficha figures', () => {
     expect(waffle.groups.map((group) => group.label)).toEqual(['Ana', 'Bea']);
     const tree = fichaFigureData(project, { kind: 'tree', fieldId: 'fld_author', secondFieldId: 'fld_year' });
     expect(tree.tree[0].children.length).toBeGreaterThan(0);
-    const network = fichaFigureData(project, { kind: 'network', fieldId: 'fld_author', secondFieldId: 'fld_year' });
+    const network = fichaFigureData(project, { kind: 'sankey', fieldId: 'fld_author', secondFieldId: 'fld_year' });
     expect(network.network.links.length).toBeGreaterThan(0);
     expect(network.network.left[0].x).toBeLessThan(network.network.right[0].x);
+    const legacy = fichaFigureData(project, { kind: 'network', fieldId: 'fld_author', secondFieldId: 'fld_year' });
+    expect(legacy.figure.kind).toBe('sankey');
   });
 
   it('exports figure markup', () => {

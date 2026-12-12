@@ -7,11 +7,11 @@ export const DEFAULT_FICHA_FIGURE = Object.freeze({
   top: 8
 });
 
-const KINDS = ['bar', 'timeline', 'waffle', 'tree', 'network'];
+const KINDS = ['bar', 'timeline', 'waffle', 'tree', 'sankey'];
 
 export function normaliseFichaFigure(raw = {}) {
   return {
-    kind: KINDS.includes(raw?.kind) ? raw.kind : 'bar',
+    kind: KINDS.includes(raw?.kind) ? raw.kind : raw?.kind === 'network' ? 'sankey' : 'bar',
     fieldId: typeof raw?.fieldId === 'string' ? raw.fieldId : '',
     secondFieldId: typeof raw?.secondFieldId === 'string' ? raw.secondFieldId : '',
     top: Math.max(1, Math.min(30, Math.round(Number(raw?.top) || 8)))
@@ -113,7 +113,7 @@ export function fichaFigureData(project, config = {}) {
     return { ...empty, field, secondField, groups, cells: waffleCells(groups) };
   }
 
-  if (figure.kind === 'tree' || figure.kind === 'network') {
+  if (figure.kind === 'tree' || figure.kind === 'sankey') {
     const left = topGroups(counts, Math.min(figure.top, 8));
     const right = secondField ? topGroups(
       (() => {

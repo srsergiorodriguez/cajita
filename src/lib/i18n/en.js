@@ -1,7 +1,7 @@
 export const en = {
   'app.name': 'cajita',
   'app.project': 'Casa sin prisa',
-  'app.version': 'Version 1.8.0',
+  'app.version': 'Version 1.8.1',
 
   'top.views': 'views',
   'top.properties': 'properties',
@@ -316,7 +316,7 @@ export const en = {
   'ficha.figureKind': 'visualization type',
   'ficha.figureWaffle': 'waffle',
   'ficha.figureTree': 'tree',
-  'ficha.figureNetwork': 'network',
+  'ficha.figureSankey': 'sankey',
   'ficha.figureSecondField': 'second field',
   'ficha.figureBar': 'bar chart',
   'ficha.figureTimeline': 'timeline',
