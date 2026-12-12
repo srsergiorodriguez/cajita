@@ -22,6 +22,16 @@ describe('design tokens', () => {
     expect(custom.textStyles['heading-1']).toBeTruthy();
   });
 
+  it('does not keep a stale background token after a custom background', () => {
+    const project = ensureDesign({
+      palette: ['#ffffff', '#111111', '#ff0000', '#00ff00', '#0000ff'],
+      siteBackground: '#102030',
+      siteBackgroundToken: 'background'
+    });
+    expect(project.siteBackground).toBe('#102030');
+    expect(project.siteBackgroundToken).toBeUndefined();
+  });
+
   it('resolves colors, text styles, and radii', () => {
     const project = ensureDesign({
       palette: ['#ffffff', '#111111', '#ff0000', '#00ff00', '#0000ff']

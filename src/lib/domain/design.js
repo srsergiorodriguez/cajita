@@ -68,11 +68,12 @@ export function ensureDesign(project) {
   if (!Array.isArray(project.colorTokens)) {
     project.colorTokens = COLOR_TOKENS.map((token) => ({ ...token }));
   }
-  if (
-    project.siteBackgroundToken === undefined &&
-    project.siteBackground &&
-    project.siteBackground === project.palette?.[0]
-  ) {
+  if (project.siteBackgroundToken) {
+    const token = project.colorTokens.find((item) => item.id === project.siteBackgroundToken);
+    if (!token || project.palette?.[token.index] !== project.siteBackground) {
+      project.siteBackgroundToken = undefined;
+    }
+  } else if (project.siteBackground && project.siteBackground === project.palette?.[0]) {
     project.siteBackgroundToken = 'background';
   }
   if (!Array.isArray(project.radiusTokens)) {
