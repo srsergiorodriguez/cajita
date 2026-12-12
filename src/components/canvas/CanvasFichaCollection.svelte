@@ -17,6 +17,7 @@
   let restoreFocus = $state(null);
 
   const view = $derived(fichaCollectionView(project, element.collection));
+  const pageView = $derived(fichaCollectionPage(view, { page: currentPage, query, filters }));
   const html = $derived(
     fichaCollectionHtml(project, page, element, {
       preview: true,
@@ -38,6 +39,11 @@
       if (!cancelled) assetMap = Object.fromEntries(entries);
     });
     return () => { cancelled = true; };
+  });
+
+  $effect(() => {
+    const next = pageView.page;
+    if (currentPage !== next) currentPage = next;
   });
 
   $effect(() => {
