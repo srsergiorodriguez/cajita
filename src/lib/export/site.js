@@ -14,6 +14,7 @@ import { fichaDetailHtml } from './ficha-detail-html.js';
 import { FICHA_MOVE_SCRIPT } from './ficha-move.js';
 import { AUDIO_PLAYER_SCRIPT } from './audio-player.js';
 import { FICHA_FILTER_SCRIPT } from './ficha-filter.js';
+import { FICHA_LIGHTBOX_SCRIPT } from './ficha-lightbox.js';
 import { FICHA_DETAIL_SCRIPT } from './ficha-detail.js';
 import { FICHA_FIGURE_SCRIPT } from './ficha-figure-script.js';
 import { COMPOSITION_SCRIPT } from './composition-script.js';
@@ -583,7 +584,7 @@ export function buildSite(project, options = {}) {
     { path: 'cajita.css', content: css, mime: 'text/css' },
     {
       path: 'cajita.js',
-      content: `${AUDIO_PLAYER_SCRIPT}\n${FICHA_FILTER_SCRIPT}\n${FICHA_DETAIL_SCRIPT}\n${FICHA_FIGURE_SCRIPT}\n${COMPOSITION_SCRIPT}\n${project.fichaSettings?.movable ? `${FICHA_MOVE_SCRIPT}\n` : ''}`,
+      content: `${AUDIO_PLAYER_SCRIPT}\n${FICHA_FILTER_SCRIPT}\n${FICHA_LIGHTBOX_SCRIPT}\n${FICHA_DETAIL_SCRIPT}\n${FICHA_FIGURE_SCRIPT}\n${COMPOSITION_SCRIPT}\n${project.fichaSettings?.movable ? `${FICHA_MOVE_SCRIPT}\n` : ''}`,
       mime: 'text/javascript'
     },
     { path: 'robots.txt', content: robotsTxt(project), mime: 'text/plain' },
