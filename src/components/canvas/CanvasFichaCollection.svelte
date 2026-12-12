@@ -25,6 +25,7 @@
   const html = $derived(
     fichaCollectionHtml(project, page, element, {
       preview: true,
+      editor: true,
       state: { query, filters, page: currentPage },
       assetHref: (_project, _page, asset) => assetMap[asset.id] ?? ''
     })

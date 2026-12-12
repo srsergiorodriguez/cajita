@@ -25,7 +25,7 @@ export function fichaCollectionHtml(project, page, element, options) {
   const countLabel = es ? 'fichas' : 'fichas';
   const emptyText = config.emptyText.trim() || (es ? 'No hay fichas que coincidan.' : 'No fichas match.');
 
-  const detailPayload = options?.preview ? [] : records.map((record) => ({
+  const detailPayload = options?.editor ? [] : records.map((record) => ({
     id: record.id,
     code: record.code,
     label: record.label,
@@ -70,6 +70,6 @@ export function fichaCollectionHtml(project, page, element, options) {
     <div class="ficha-archive-grid">${cards}</div>
     <p class="ficha-archive-empty" data-ficha-empty${total ? ' hidden' : ''}>${escapeHtml(emptyText)}</p>
     <div class="ficha-archive-pager" data-ficha-pager${pages <= 1 ? ' hidden' : ''}><button type="button" data-ficha-interactive data-ficha-preview-page="prev" data-ficha-prev aria-label="${escapeHtml(es ? 'anterior' : 'previous')}"${pageView.page === 0 ? ' disabled' : ''}>←</button><span data-ficha-page-status>${pageView.page + 1} / ${pages}</span><button type="button" data-ficha-interactive data-ficha-preview-page="next" data-ficha-next aria-label="${escapeHtml(es ? 'siguiente' : 'next')}"${pageView.page >= pages - 1 ? ' disabled' : ''}>→</button></div>
-    ${options?.preview ? '' : `<dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${escapeHtml(es ? 'cerrar' : 'close')}">×</button><div data-ficha-body></div></div></dialog><script type="application/json" data-ficha-payload>${JSON.stringify(detailPayload).replace(/</g, '\\u003c')}</script>`}
+    ${options?.editor ? '' : `<dialog class="ficha-dialog" data-ficha-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-close aria-label="${escapeHtml(es ? 'cerrar' : 'close')}">×</button><div data-ficha-body></div></div></dialog><script type="application/json" data-ficha-payload>${JSON.stringify(detailPayload).replace(/</g, '\\u003c')}</script>`}
   </div>`;
 }

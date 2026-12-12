@@ -83,12 +83,24 @@ describe('ficha collection', () => {
     });
     const html = fichaCollectionHtml(project, project.pages[0], element, {
       preview: true,
+      editor: true,
       state: { query: 'casa', filters: {}, page: 0 },
       assetHref: () => ''
     });
     expect(html).toContain('ficha-archive');
     expect(html).toContain('data-ficha-interactive');
     expect(html).not.toContain('data-ficha-dialog');
+  });
+
+  it('keeps interactive dialogs in the actual preview build', () => {
+    const project = fixture();
+    const element = createElement('fichaCollection', { project, page: project.pages[0] });
+    const html = fichaCollectionHtml(project, project.pages[0], element, {
+      preview: true,
+      assetHref: () => ''
+    });
+    expect(html).toContain('data-ficha-dialog');
+    expect(html).toContain('data-ficha-payload');
   });
 
   it('wires interactive figure and detail scripts into export', () => {

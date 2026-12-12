@@ -12,7 +12,7 @@
   let groupIds = $state([]);
   const style = $derived(resolveFichaStyle(project));
   const vars = $derived(`--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`);
-  const html = $derived(fichaFigureHtml(project, element, { preview: true }));
+  const html = $derived(fichaFigureHtml(project, element, { preview: true, editor: true }));
 
   function activate(target) {
     const node = target?.closest?.('[data-ficha-group]');
