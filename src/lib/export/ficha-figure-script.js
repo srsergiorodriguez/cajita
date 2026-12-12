@@ -1,0 +1,34 @@
+export const FICHA_FIGURE_SCRIPT = `(function(){
+  function init(root){
+    var dialog=root.querySelector('[data-ficha-figure-dialog]');
+    var payload=root.querySelector('[data-ficha-figure-payload]');
+    if(!dialog||!payload)return;
+    var groups={};
+    try{JSON.parse(payload.textContent||'[]').forEach(function(group,index){groups[index]=group;});}catch(error){return;}
+    var body=dialog.querySelector('[data-ficha-group-body]');
+    var heading=dialog.querySelector('[data-ficha-group-title]');
+    function open(index){
+      var group=groups[index];if(!group)return;
+      heading.textContent=group.title||'';
+      body.textContent='';
+      (group.records||[]).forEach(function(record){
+        var card=document.createElement('div');card.className='ficha-group-card';
+        if(record.image){var image=document.createElement('img');image.src=record.image;image.alt=record.alt||'';image.loading='lazy';card.appendChild(image);}
+        var copy=document.createElement('div');copy.className='ficha-group-copy';
+        var code=document.createElement('small');code.textContent=record.code||'';copy.appendChild(code);
+        var label=document.createElement('strong');label.textContent=record.label||'';copy.appendChild(label);
+        card.appendChild(copy);body.appendChild(card);
+      });
+      dialog.showModal();
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ficha-group]'),function(target){
+      target.addEventListener('click',function(){open(target.getAttribute('data-ficha-group'));});
+      target.addEventListener('keydown',function(event){if(event.key==='Enter'||event.key===' '){event.preventDefault();open(target.getAttribute('data-ficha-group'));}});
+    });
+    var close=dialog.querySelector('[data-ficha-figure-close]');
+    if(close)close.addEventListener('click',function(){dialog.close();});
+    dialog.addEventListener('click',function(event){if(event.target===dialog)dialog.close();});
+  }
+  function start(){Array.prototype.forEach.call(document.querySelectorAll('[data-ficha-figure]'),init);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();`;

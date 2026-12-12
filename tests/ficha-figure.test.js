@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../src/lib/domain/model.js';
 import { createFichaField, createFichaRecord } from '../src/lib/domain/fichas.js';
-import { fichaFigureColors, fichaFigureData, timelineLayout } from '../src/lib/domain/ficha-figure.js';
+import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../src/lib/domain/ficha-figure.js';
 import { fichaFigureHtml } from '../src/lib/export/ficha-figure.js';
 
 function fixture() {
@@ -27,8 +27,8 @@ describe('ficha figures', () => {
     const project = fixture();
     const bars = fichaFigureData(project, { kind: 'bar', fieldId: 'fld_author' });
     expect(bars.bars).toEqual([
-      { label: 'Ana', count: 2, width: 100 },
-      { label: 'Bea', count: 1, width: 50 }
+      { label: 'Ana', count: 2, items: ['f1', 'f2'], width: 100 },
+      { label: 'Bea', count: 1, items: ['f3'], width: 50 }
     ]);
     const years = fichaFigureData(project, { kind: 'timeline', fieldId: 'fld_year' });
     const layout = timelineLayout(years.years);
@@ -47,6 +47,9 @@ describe('ficha figures', () => {
     expect(waffle.groups.map((group) => group.label)).toEqual(['Ana', 'Bea']);
     const tree = fichaFigureData(project, { kind: 'tree', fieldId: 'fld_author', secondFieldId: 'fld_year' });
     expect(tree.tree[0].children.length).toBeGreaterThan(0);
+    const layout = dendrogramLayout(tree.tree);
+    expect(layout.nodes.length).toBeGreaterThan(1);
+    expect(layout.links.length).toBeGreaterThan(0);
     const network = fichaFigureData(project, { kind: 'sankey', fieldId: 'fld_author', secondFieldId: 'fld_year' });
     expect(network.network.links.length).toBeGreaterThan(0);
     expect(network.network.left[0].x).toBeLessThan(network.network.right[0].x);
@@ -69,5 +72,7 @@ describe('ficha figures', () => {
     expect(html).toContain('ficha-figure');
     expect(html).toContain('Ana');
     expect(html).toContain('100%');
+    expect(html).toContain('data-ficha-figure');
+    expect(html).toContain('data-ficha-group=');
   });
 });

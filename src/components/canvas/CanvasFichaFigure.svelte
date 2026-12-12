@@ -1,6 +1,7 @@
 <script>
   import { fontStack } from '../../lib/domain/elements.js';
-  import { fichaFigureColors, fichaFigureData, timelineLayout } from '../../lib/domain/ficha-figure.js';
+  import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../../lib/domain/ficha-figure.js';
+  import FichaGroupDialog from '../ficha/FichaGroupDialog.svelte';
 
   let { project, element } = $props();
   const data = $derived(fichaFigureData(project, element.figure));
@@ -12,6 +13,16 @@
   const colors = $derived(fichaFigureColors(project, Math.max(1, data.groups.length)));
   const colorAt = (index) => colors[index] ?? colors[0];
   const accent = $derived(colorAt(0));
+  const treeLayout = $derived(dendrogramLayout(data.tree));
+  let groupOpen = $state(false);
+  let groupTitle = $state('');
+  let groupIds = $state([]);
+  function openGroup(label, items) {
+    if (!items?.length) return;
+    groupTitle = label;
+    groupIds = items;
+    groupOpen = true;
+  }
 </script>
 
 <div class="figure" style={vars}>
@@ -20,24 +31,35 @@
   {:else if data.figure.kind === 'waffle'}
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     <div class="waffle">
-      {#each data.cells as group, index (index)}<span style:background={colorAt(group)}></span>{/each}
+      {#each data.cells as group, index (index)}<button type="button" class="cell" style:background={colorAt(group)} aria-label={data.groups[group]?.label} onclick={() => openGroup(data.groups[group]?.label, data.groups[group]?.items)}></button>{/each}
     </div>
     <div class="legend">
       {#each data.groups as group, index (group.label)}
-        <span><i style:background={colorAt(index)}></i>{group.label} <b>{group.count}</b></span>
+        <button type="button" class="legend-item" onclick={() => openGroup(group.label, group.items)}><i style:background={colorAt(index)}></i>{group.label} <b>{group.count}</b></button>
       {/each}
     </div>
   {:else if data.figure.kind === 'tree'}
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
-    <ul class="tree">
-      {#each data.tree as parent (parent.label)}
-        <li><div class="parent"><span>{parent.label}</span><b>{parent.count}</b></div>
-          {#if parent.children.length}
-            <ul>{#each parent.children as child (child.label)}<li><span>{child.label}</span><b>{child.count}</b></li>{/each}</ul>
-          {/if}
-        </li>
-      {/each}
-    </ul>
+    {#if data.tree.length}
+      <svg class="tree" viewBox={`0 0 900 ${treeLayout.height}`} preserveAspectRatio="xMidYMid meet">
+        {#each treeLayout.links as link, index (index)}
+          <path d={`M${link.from.x} ${link.from.y} H ${(link.from.x + link.to.x) / 2} V ${link.to.y} H ${link.to.x}`} fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.5" />
+        {/each}
+        {#each treeLayout.nodes as node (node.label + node.depth)}
+          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}>
+            <circle cx={node.x} cy={node.y} r={node.r} fill={colorAt(Math.min(node.depth, colors.length - 1))} />
+            {#if node.children?.length}
+              <text x={node.x - node.r - 6} y={node.y + 4} text-anchor="end" font-size="18" fill="currentColor">{node.label}</text>
+            {:else}
+              <text x={node.x + node.r + 6} y={node.y + 4} font-size="18" fill="currentColor">{node.label}</text>
+            {/if}
+            <text x={node.children?.length ? node.x - node.r - 6 : node.x + node.r + 6} y={node.y + 20} text-anchor={node.children?.length ? 'end' : 'start'} font-size="14" fill="currentColor" opacity=".55">{node.count}</text>
+          </g>
+        {/each}
+      </svg>
+    {:else}
+      <p class="empty">elige dos campos</p>
+    {/if}
   {:else if data.figure.kind === 'sankey'}
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     {#if data.network?.links.length}
@@ -46,10 +68,10 @@
           <path d={`M${link.from.x} ${link.from.y} C ${(link.from.x + link.to.x) / 2} ${link.from.y}, ${(link.from.x + link.to.x) / 2} ${link.to.y}, ${link.to.x} ${link.to.y}`} stroke={accent} stroke-opacity={0.18 + (link.count / data.network.maxCount) * 0.55} stroke-width={1 + (link.count / data.network.maxCount) * 4} fill="none" />
         {/each}
         {#each data.network.left as node (node.label)}
-          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={accent} /><text x={node.x - node.radius - 8} y={node.y + 4} text-anchor="end" font-size="24" fill="currentColor">{node.label}</text><text x={node.x - node.radius - 8} y={node.y + 20} text-anchor="end" font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
         {#each data.network.right as node (node.label)}
-          <g><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
+          <g class="node" role="button" tabindex="0" onclick={() => openGroup(node.label, node.items)} onkeydown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGroup(node.label, node.items); } }}><circle cx={node.x} cy={node.y} r={node.radius} fill={project?.palette?.[1] ?? accent} /><text x={node.x + node.radius + 8} y={node.y + 4} font-size="24" fill="currentColor">{node.label}</text><text x={node.x + node.radius + 8} y={node.y + 20} font-size="18" fill="currentColor" opacity=".6">{node.count}</text></g>
         {/each}
       </svg>
     {:else}
@@ -75,11 +97,12 @@
     <p class="title">{data.field.label || data.field.key} · {data.total}</p>
     <div class="bars">
       {#each data.bars as bar (bar.label)}
-        <div class="row"><span>{bar.label}</span><i><b style:width={`${bar.width}%`}></b></i><em>{bar.count}</em></div>
+        <button type="button" class="row" onclick={() => openGroup(bar.label, bar.items)}><span>{bar.label}</span><i><b style:width={`${bar.width}%`}></b></i><em>{bar.count}</em></button>
       {/each}
     </div>
   {/if}
 </div>
+<FichaGroupDialog bind:open={groupOpen} project={project} title={groupTitle} recordIds={groupIds} />
 
 <style>
   .figure { display: flex; flex-direction: column; gap: 1cqw; width: 100%; height: 100%; padding: 1.4cqw; overflow: hidden; border: var(--ficha-border) solid var(--ficha-accent); border-radius: var(--ficha-radius); background: var(--ficha-bg); color: var(--ficha-ink); font-family: var(--ficha-body); }
@@ -91,16 +114,14 @@
   .row i b { display: block; height: 100%; background: var(--ficha-accent); }
   .row em { font-style: normal; font-family: 'Space Mono', monospace; opacity: .7; }
   .waffle { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); align-content: stretch; gap: 3px; flex: 1; min-height: 0; }
-  .waffle span { width: 100%; height: 100%; min-height: 4px; }
+  .waffle .cell { width: 100%; height: 100%; min-height: 4px; padding: 0; border: 0; cursor: pointer; }
   .legend { display: flex; flex-wrap: wrap; gap: 5px 12px; font: clamp(12px, 1.7cqw, 15px) 'Space Mono', monospace; }
-  .legend span { display: flex; align-items: center; gap: 4px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
   .legend i { width: 8px; height: 8px; flex: 0 0 8px; }
   .legend b { opacity: .6; font-weight: 400; }
-  .tree { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; overflow: auto; min-height: 0; list-style: none; font: clamp(12px, 1.7cqw, 15px) 'Space Mono', monospace; }
-  .tree ul { margin: 4px 0 0 14px; padding: 0 0 0 10px; border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); list-style: none; display: flex; flex-direction: column; gap: 3px; }
-  .tree li > div, .tree ul li { display: flex; justify-content: space-between; gap: 10px; }
-  .tree .parent { font-weight: 700; }
-  .tree b { opacity: .55; font-weight: 400; }
+  .tree { display: block; width: 100%; height: 100%; flex: 1; min-height: 0; overflow: auto; font-family: 'Space Mono', monospace; }
+  .node { cursor: pointer; }
+  .row { border: 0; background: transparent; color: inherit; text-align: left; padding: 0; cursor: pointer; }
   .network { display: block; width: 100%; height: 100%; flex: 1; min-height: 0; overflow: visible; font-family: 'Space Mono', monospace; }
   .timeline { display: block; width: 100%; height: 100%; flex: 1; min-height: 0; overflow: visible; font-family: 'Space Mono', monospace; }
   .empty { margin: auto; opacity: .6; font: 1.2cqw 'Space Mono', monospace; }

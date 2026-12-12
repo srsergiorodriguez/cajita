@@ -4,6 +4,7 @@ export const DEFAULT_FICHA_FIGURE = Object.freeze({
   kind: 'bar',
   fieldId: '',
   secondFieldId: '',
+  thirdFieldId: '',
   top: 8
 });
 
@@ -14,6 +15,7 @@ export function normaliseFichaFigure(raw = {}) {
     kind: KINDS.includes(raw?.kind) ? raw.kind : raw?.kind === 'network' ? 'sankey' : 'bar',
     fieldId: typeof raw?.fieldId === 'string' ? raw.fieldId : '',
     secondFieldId: typeof raw?.secondFieldId === 'string' ? raw.secondFieldId : '',
+    thirdFieldId: typeof raw?.thirdFieldId === 'string' ? raw.thirdFieldId : '',
     top: Math.max(1, Math.min(30, Math.round(Number(raw?.top) || 8)))
   };
 }
@@ -29,11 +31,23 @@ function sortedCounts(counts) {
   );
 }
 
-function topGroups(counts, limit) {
+function topGroups(counts, limit, itemsByValue = null) {
   const sorted = sortedCounts(counts);
-  const groups = sorted.slice(0, limit).map(([label, count]) => ({ label, count }));
-  const other = sorted.slice(limit).reduce((sum, [, count]) => sum + count, 0);
-  if (other) groups.push({ label: 'Otros', count: other, other: true });
+  const groups = sorted.slice(0, limit).map(([label, count]) => ({
+    label,
+    count,
+    items: itemsByValue?.get(label) ?? []
+  }));
+  const rest = sorted.slice(limit);
+  const other = rest.reduce((sum, [, count]) => sum + count, 0);
+  if (other) {
+    groups.push({
+      label: 'Otros',
+      count: other,
+      other: true,
+      items: rest.flatMap(([label]) => itemsByValue?.get(label) ?? [])
+    });
+  }
   return groups;
 }
 
@@ -86,19 +100,23 @@ export function fichaFigureData(project, config = {}) {
   const field = fields.find((item) => item.id === figure.fieldId) ?? null;
   const secondField = fields.find((item) => item.id === figure.secondFieldId) ?? null;
   const records = Object.values(project?.fichas ?? {});
+  const thirdField = fields.find((item) => item.id === figure.thirdFieldId) ?? null;
   const empty = {
-    figure, field: null, secondField: null, bars: [], years: [],
+    figure, field: null, secondField: null, thirdField: null, bars: [], years: [],
     groups: [], cells: [], tree: [], network: null, total: records.length
   };
   if (!field) return empty;
 
   const counts = new Map();
+  const itemsByValue = new Map();
   for (const record of records) {
     const value = String(fichaValue(record, field)).trim();
     if (!value) continue;
     const key = figure.kind === 'timeline' ? timelineYear(value) : value;
     if (!key) continue;
     counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (!itemsByValue.has(key)) itemsByValue.set(key, []);
+    itemsByValue.get(key).push(record.id);
   }
 
   if (figure.kind === 'timeline') {
@@ -109,12 +127,40 @@ export function fichaFigureData(project, config = {}) {
   }
 
   if (figure.kind === 'waffle') {
-    const groups = topGroups(counts, Math.min(figure.top, 7));
+    const groups = topGroups(counts, Math.min(figure.top, 7), itemsByValue);
     return { ...empty, field, secondField, groups, cells: waffleCells(groups) };
   }
 
   if (figure.kind === 'tree' || figure.kind === 'sankey') {
-    const left = topGroups(counts, Math.min(figure.top, 8));
+    const levelFields = [field, secondField, thirdField].filter(Boolean);
+    function buildLevel(source, level) {
+      if (!levelFields[level]) return [];
+      const buckets = new Map();
+      for (const record of source) {
+        const value = String(fichaValue(record, levelFields[level])).trim();
+        if (!value) continue;
+        if (!buckets.has(value)) buckets.set(value, { label: value, count: 0, items: [], records: [] });
+        const bucket = buckets.get(value);
+        bucket.count += 1;
+        bucket.items.push(record.id);
+        bucket.records.push(record);
+      }
+      return [...buckets.values()]
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'es', { numeric: true }))
+        .slice(0, Math.min(figure.top, 8))
+        .map((bucket) => ({
+          label: bucket.label,
+          count: bucket.count,
+          items: bucket.items,
+          children: level + 1 < levelFields.length && figure.kind === 'tree'
+            ? buildLevel(bucket.records, level + 1)
+            : []
+        }));
+    }
+    if (figure.kind === 'tree') {
+      return { ...empty, field, secondField, thirdField, tree: buildLevel(records, 0) };
+    }
+    const left = topGroups(counts, Math.min(figure.top, 8), itemsByValue);
     const right = secondField ? topGroups(
       (() => {
         const next = new Map();
@@ -140,23 +186,11 @@ export function fichaFigureData(project, config = {}) {
       const [a, b] = key.split('\u0000');
       return { left: a, right: b, count };
     });
-    if (figure.kind === 'tree') {
-      const tree = left.map((parent) => ({
-        ...parent,
-        children: right
-          .map((child) => ({
-            ...child,
-            count: edges.get(`${parent.label}\u0000${child.label}`) ?? 0
-          }))
-          .filter((child) => child.count > 0)
-      }));
-      return { ...empty, field, secondField, tree };
-    }
-    return { ...empty, field, secondField, network: graphLayout(left, right, edgeList) };
+    return { ...empty, field, secondField, thirdField, network: graphLayout(left, right, edgeList) };
   }
 
   const bars = [...counts.entries()]
-    .map(([label, count]) => ({ label, count }))
+    .map(([label, count]) => ({ label, count, items: itemsByValue.get(label) ?? [] }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, project?.locale ?? 'es', { numeric: true }))
     .slice(0, figure.top);
   const max = Math.max(1, ...bars.map((bar) => bar.count));
@@ -233,4 +267,40 @@ export function fichaFigureColors(project, count = 4) {
     colors.push(hslToHex(hue, Math.max(48, seed.s), lightness));
   }
   return colors.length ? colors : ['#a82a1e'];
+}
+
+
+export function dendrogramLayout(tree = []) {
+  let leafIndex = 0;
+  let maxDepth = 0;
+  const nodes = [];
+  function measure(node, depth) {
+    maxDepth = Math.max(maxDepth, depth);
+    const children = node.children ?? [];
+    if (!children.length) {
+      node.y = leafIndex++;
+    } else {
+      children.forEach((child) => measure(child, depth + 1));
+      node.y = children.reduce((sum, child) => sum + child.y, 0) / children.length;
+    }
+    node.depth = depth;
+    nodes.push(node);
+  }
+  tree.forEach((node) => measure(node, 0));
+  const leaves = Math.max(1, leafIndex);
+  const height = Math.max(240, leaves * 42);
+  nodes.forEach((node) => {
+    node.x = 70 + (node.depth / Math.max(1, maxDepth)) * 760;
+    node.y = 30 + (node.y / Math.max(1, leaves - 1 || 1)) * (height - 60);
+    node.r = 6 + Math.min(8, Math.log2(node.count + 1) * 2);
+  });
+  const links = [];
+  function connect(parent) {
+    for (const child of parent.children ?? []) {
+      links.push({ from: parent, to: child });
+      connect(child);
+    }
+  }
+  tree.forEach(connect);
+  return { nodes, links, height, width: 900 };
 }

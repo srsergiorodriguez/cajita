@@ -563,6 +563,19 @@
           onchange={(secondFieldId) => setField('figure', { ...(element.figure ?? {}), secondFieldId })}
         />
       {/if}
+      {#if ['tree', 'network'].includes(element.figure?.kind)}
+        <Select
+          label={t('ficha.figureThirdField')}
+          value={element.figure?.thirdFieldId ?? ''}
+          options={[
+            { value: '', label: t('ficha.figureNoThirdField') },
+            ...fichaFields(session.project)
+              .filter((field) => field.id !== element.figure?.fieldId && field.id !== element.figure?.secondFieldId)
+              .map((field) => ({ value: field.id, label: field.label || field.key }))
+          ]}
+          onchange={(thirdFieldId) => setField('figure', { ...(element.figure ?? {}), thirdFieldId })}
+        />
+      {/if}
       {#if element.figure?.kind !== 'timeline'}
         <Field label={t('ficha.figureTop')} type="number" min="1" max="30" value={element.figure?.top ?? 8} oninput={(event) => setField('figure', { ...(element.figure ?? {}), top: Number(event.currentTarget.value) })} />
       {/if}
