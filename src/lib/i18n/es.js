@@ -245,7 +245,6 @@ export const es = {
   'ficha.collectionInserted': 'Colección de fichas añadida.',
   'ficha.collection': 'colección de fichas',
   'ficha.collectionSearch': 'mostrar búsqueda',
-  'ficha.collectionCode': 'mostrar códigos',
   'ficha.collectionView': 'vista',
   'ficha.viewGrid': 'cuadrícula',
   'ficha.viewList': 'lista',

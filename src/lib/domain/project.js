@@ -330,9 +330,6 @@ function checkElement(element, pageIndex, elementIndex, project, errors, heading
       if (typeof collection.search !== 'boolean') {
         push(errors, `${path}.collection.search`, 'must be a boolean');
       }
-      if (typeof collection.showCode !== 'boolean') {
-        push(errors, `${path}.collection.showCode`, 'must be a boolean');
-      }
       if (typeof collection.columns !== 'number' || collection.columns < 1 || collection.columns > 6) {
         push(errors, `${path}.collection.columns`, 'must be 1–6');
       }

@@ -50,9 +50,7 @@ export function fichaCollectionHtml(project, page, element, options) {
     return `<article class="ficha-archive-card" tabindex="0" role="button" data-ficha-interactive data-ficha-open="${escapeHtml(record.id)}" data-ficha-card data-ficha-search="${escapeHtml(search)}" ${dataFilters}>
       ${asset ? `<img class="ficha-archive-image" src="${escapeHtml(options.assetHref(project, page, asset))}" alt="${escapeHtml(record.alt || record.label)}" loading="lazy" style="object-fit:${project.fichaSettings?.fit ?? 'contain'}" />` : '<div class="ficha-archive-image ficha-archive-image--empty">ficha</div>'}
       <div class="ficha-archive-copy">
-        ${config.showCode ? `<span class="ficha-archive-code">${escapeHtml(record.code)}</span>` : ''}
         <strong>${escapeHtml(record.label)}</strong>
-        ${rows.length ? `<dl>${rows.map((row) => `<dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd>`).join('')}</dl>` : ''}
       </div>
     </article>`;
   }).join('');

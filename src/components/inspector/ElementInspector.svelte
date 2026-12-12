@@ -465,14 +465,6 @@
         />
         <span>{t('ficha.collectionSearch')}</span>
       </label>
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={collection.showCode !== false}
-          onchange={(event) => setCollection({ showCode: event.currentTarget.checked })}
-        />
-        <span>{t('ficha.collectionCode')}</span>
-      </label>
       <Select
         label={t('ficha.collectionView')}
         value={collection.view ?? 'grid'}

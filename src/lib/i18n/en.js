@@ -242,7 +242,6 @@ export const en = {
   'ficha.collectionInserted': 'Ficha collection added.',
   'ficha.collection': 'ficha collection',
   'ficha.collectionSearch': 'show search',
-  'ficha.collectionCode': 'show codes',
   'ficha.collectionView': 'view',
   'ficha.viewGrid': 'grid',
   'ficha.viewList': 'list',

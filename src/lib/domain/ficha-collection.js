@@ -1,10 +1,7 @@
-import { fichaCardRows } from './fichas.js';
-
 export const DEFAULT_FICHA_COLLECTION = Object.freeze({
   search: true,
   columns: 3,
   pageSize: 12,
-  showCode: true,
   view: 'grid',
   sort: 'code',
   filterFieldIds: [],
@@ -17,7 +14,6 @@ export function normaliseFichaCollection(raw = {}) {
     search: raw.search !== false,
     columns: Math.max(1, Math.min(6, Math.round(Number(raw.columns) || 3))),
     pageSize: Math.max(1, Math.min(100, Math.round(Number(raw.pageSize) || 12))),
-    showCode: raw.showCode !== false,
     view: ['grid', 'list', 'table'].includes(raw.view) ? raw.view : 'grid',
     sort: raw.sort === 'label' ? 'label' : 'code',
     filterFieldIds: Array.isArray(raw.filterFieldIds)
@@ -76,7 +72,6 @@ export function fichaCollectionView(project, config = {}) {
     .filter((entry) => entry.values.length > 1);
   const cards = records.map((record) => ({
     record,
-    rows: fichaCardRows(project, record).slice(0, 4),
     search: fichaCollectionSearchText(project, record),
     filters: Object.fromEntries(
       filterFields.map(({ field }) => [field.id, foldFichaText(record.values?.[field.id])])
