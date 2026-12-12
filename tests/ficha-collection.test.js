@@ -73,6 +73,23 @@ describe('ficha collection', () => {
     expect(page.pageCards).toHaveLength(1);
   });
 
+  it('wires interactive figure and detail scripts into export', () => {
+    const project = fixture();
+    project.pages[0].elements.push(
+      createElement('fichaFigure', {
+        project,
+        page: project.pages[0],
+        figure: { kind: 'waffle', fieldId: 'fld_author' }
+      })
+    );
+    const site = buildSite(project);
+    expect(site.pages[0].html).toContain('data-ficha-figure');
+    expect(site.pages[0].html).toContain('data-ficha-group=');
+    const js = site.files.find((file) => file.path === 'cajita.js').content;
+    expect(js).toContain('data-ficha-group');
+    expect(js).toContain('showModal');
+  });
+
   it('exports searchable cards and filter controls', () => {
     const project = fixture();
     const element = createElement('fichaCollection', {

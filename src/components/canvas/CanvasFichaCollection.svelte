@@ -39,10 +39,10 @@
 <div class="ficha-collection-preview ficha-collection-preview--{config.view}" style={vars}>
   {#if config.search || fields.length}
     <div class="collection-toolbar">
-      {#if config.search}<input class="search-preview" type="search" placeholder={t('ficha.collectionSearchPlaceholder')} bind:value={query} />{/if}
+      {#if config.search}<input class="search-preview" data-ficha-interactive type="search" placeholder={t('ficha.collectionSearchPlaceholder')} bind:value={query} />{/if}
       {#each fields as { field, values } (field.id)}
         <label class="filter-preview">{field.label}
-          <select value={filters[field.id] ?? ''} onchange={(event) => (filters = { ...filters, [field.id]: event.currentTarget.value })}>
+          <select data-ficha-interactive value={filters[field.id] ?? ''} onchange={(event) => (filters = { ...filters, [field.id]: event.currentTarget.value })}>
             <option value="">{t('ficha.collectionAll')}</option>
             {#each values as value (value)}<option value={foldFichaText(value)}>{value}</option>{/each}
           </select>
@@ -121,6 +121,11 @@
     gap: 1cqw;
     padding-bottom: 0.8cqw;
     border-bottom: 1px solid color-mix(in srgb, var(--ficha-accent) 35%, transparent);
+  }
+  .search-preview,
+  .filter-preview select,
+  .collection-pager button {
+    pointer-events: auto;
   }
   .search-preview {
     flex: 1 1 14cqw;
