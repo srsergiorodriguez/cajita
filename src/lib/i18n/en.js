@@ -19,7 +19,6 @@ export const en = {
   'top.undo': 'undo',
   'top.redo': 'redo',
   'top.exportSite': 'export site',
-  'preview.resetFichas': 'reset fichas',
   'preview.title': 'Preview',
   'preview.page': 'page',
   'preview.building': 'building preview…',

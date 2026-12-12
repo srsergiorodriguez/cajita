@@ -19,7 +19,6 @@ export const es = {
   'top.undo': 'deshacer',
   'top.redo': 'rehacer',
   'top.exportSite': 'exportar sitio',
-  'preview.resetFichas': 'reiniciar fichas',
   'preview.title': 'Vista previa',
   'preview.page': 'página',
   'preview.building': 'generando la vista previa…',

@@ -45,14 +45,6 @@
   const siteBackground = $derived(
     session.project?.siteBackground ?? session.project?.theme?.background ?? '#f7f1e5'
   );
-  const hasFicha = $derived(
-    Boolean(
-      session.project?.pages
-        .find((page) => page.id === currentPageId)
-        ?.elements?.some((element) => element.type === 'ficha')
-    )
-  );
-
   function clampPreviewZoom(value) {
     return Math.min(4, Math.max(0.1, Math.round(value * 100) / 100));
   }
@@ -184,10 +176,6 @@
     return () => window.removeEventListener('message', onMessage);
   });
 
-  function resetFichas() {
-    iframeEl?.contentDocument?.querySelector('[data-ficha-reset]')?.click();
-  }
-
   function selectPage(pageId) {
     if (pageId === currentPageId) return;
     animateOutgoing();
@@ -204,11 +192,6 @@
       onchange={selectPage}
     />
     {#if building}<span class="status">{t('preview.building')}</span>{/if}
-    {#if hasFicha && session.project?.fichaSettings?.movable}
-      <Button size="sm" variant="ghost" onclick={resetFichas}>
-        {t('preview.resetFichas')}
-      </Button>
-    {/if}
     <ZoomControls
       zoom={previewZoom}
       viewport={viewportWidth}
