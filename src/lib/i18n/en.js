@@ -1,7 +1,7 @@
 export const en = {
   'app.name': 'cajita',
   'app.project': 'Casa sin prisa',
-  'app.version': 'Version 1.8.1',
+  'app.version': 'Version 1.9.0',
 
   'top.views': 'views',
   'top.properties': 'properties',
