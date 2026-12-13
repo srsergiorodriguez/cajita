@@ -199,6 +199,10 @@
         error = t('ficha.refInvalid', { field: field.label || field.key });
         return null;
       }
+      if (valueError === 'coordinates') {
+        error = t('ficha.coordinatesInvalid', { field: field.label || field.key });
+        return null;
+      }
     }
     try {
       const payload = {
@@ -608,6 +612,10 @@
         cellEdit = { ...cellEdit, error: t('ficha.refInvalid', { field: field.label || field.key }) };
         return;
       }
+      if (valueError === 'coordinates') {
+        cellEdit = { ...cellEdit, error: t('ficha.coordinatesInvalid', { field: field.label || field.key }) };
+        return;
+      }
       patch = { values: { [fieldId]: value } };
     } else {
       cellEdit = null;
@@ -838,6 +846,7 @@
                 <option value="number">{t('ficha.typeNumber')}</option>
                 <option value="date">{t('ficha.typeDate')}</option>
                 <option value="ref">{t('ficha.typeRef')}</option>
+                <option value="coordinates">{t('ficha.typeCoordinates')}</option>
               </select>
               <label class="check">
                 <input
@@ -1103,7 +1112,7 @@
                         bind:this={cellInput}
                         class:invalid={Boolean(cellEdit.error)}
                         type={field.type === 'url' ? 'url' : field.type === 'number' ? 'number' : 'text'}
-                    placeholder={field.type === 'date' ? 'AAAA o AAAA-MM-DD' : undefined}
+                    placeholder={field.type === 'date' ? 'AAAA o AAAA-MM-DD' : field.type === 'coordinates' ? 'latitud, longitud' : undefined}
                         value={cellEdit.value}
                         aria-label={field.label || field.key}
                         aria-invalid={Boolean(cellEdit.error)}
@@ -1459,7 +1468,7 @@
                   <Field
                     label={`${field.label || field.key}${field.required ? ' *' : ''}`}
                     type={field.type === 'url' ? 'url' : field.type === 'number' ? 'number' : 'text'}
-                    placeholder={field.type === 'date' ? 'AAAA o AAAA-MM-DD' : undefined}
+                    placeholder={field.type === 'date' ? 'AAAA o AAAA-MM-DD' : field.type === 'coordinates' ? 'latitud, longitud' : undefined}
                     value={draft.values?.[field.id] ?? ''}
                     oninput={(event) => setValue(field.id, event.currentTarget.value)}
                   />

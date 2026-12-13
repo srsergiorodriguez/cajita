@@ -66,6 +66,22 @@ describe('ficha figures', () => {
     expect(new Set(colors).size).toBe(7);
   });
 
+  it('builds map points and compare pairs', () => {
+    const project = fixture();
+    project.fichaSchema.fields.push(createFichaField({ id: 'fld_coord', label: 'Lugar', key: 'lugar', type: 'coordinates' }));
+    project.fichas.f1.values.fld_coord = '4.65, -74.05';
+    project.fichas.f2.values.fld_coord = '4.65, -74.05';
+    const map = fichaFigureData(project, { kind: 'map', fieldId: 'fld_coord' });
+    expect(map.points).toHaveLength(1);
+    expect(map.points[0].count).toBe(2);
+    const compare = fichaFigureData(project, { kind: 'compare', firstFichaId: 'f1', secondFichaId: 'f2' });
+    expect(compare.compare.first.id).toBe('f1');
+    expect(compare.compare.second.id).toBe('f2');
+    const mapHtml = fichaFigureHtml(project, { figure: { kind: 'map', fieldId: 'fld_coord' } });
+    expect(mapHtml).toContain('ficha-figure-map');
+    expect(mapHtml).toContain('ficha-map-point');
+  });
+
   it('exports figure markup', () => {
     const project = fixture();
     const html = fichaFigureHtml(project, { figure: { kind: 'bar', fieldId: 'fld_author' } });

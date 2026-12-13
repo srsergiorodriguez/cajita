@@ -39,4 +39,15 @@ export const FICHA_FIGURE_CSS = `.ficha-figure{display:flex;flex-direction:colum
 
 .ficha-figure .node,.ficha-figure-tree .node{cursor:pointer;}
 .ficha-figure-empty{margin:auto;opacity:.6;font:1.2cqw 'Space Mono',monospace;}
+.ficha-figure-map{display:block;width:100%;height:100%;flex:1;min-height:0;overflow:visible;color:var(--ficha-ink);}
+.ficha-map-point{cursor:pointer;}
+.ficha-compare{position:relative;flex:1;min-height:0;overflow:hidden;background:color-mix(in srgb,var(--ficha-ink) 10%,transparent);}
+.ficha-compare img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;}
+.ficha-compare-clip{clip-path:inset(0 calc(100% - var(--compare,50%)) 0 0);}
+.ficha-compare-line{position:absolute;top:0;bottom:0;left:var(--compare,50%);width:1px;background:white;box-shadow:0 0 3px rgba(0,0,0,.6);pointer-events:none;}
+.ficha-compare-label{position:absolute;top:8px;padding:2px 5px;background:rgba(0,0,0,.65);color:white;font:10px 'Space Mono',monospace;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ficha-compare-label.left{left:8px;}
+.ficha-compare-label.right{right:8px;}
+.ficha-compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:col-resize;}
+
 `;

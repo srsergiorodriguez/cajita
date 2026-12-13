@@ -1,6 +1,6 @@
 import { createId } from './model.js';
 
-export const FICHA_FIELD_TYPES = Object.freeze(['text', 'longtext', 'url', 'number', 'date', 'ref']);
+export const FICHA_FIELD_TYPES = Object.freeze(['text', 'longtext', 'url', 'number', 'date', 'ref', 'coordinates']);
 
 export const FICHA_LIMITS = Object.freeze({
   fields: 40,
@@ -106,6 +106,16 @@ export function isValidFichaNumber(value) {
   return String(value ?? '').trim() !== '' && Number.isFinite(Number(value));
 }
 
+export function parseCoordinates(value) {
+  const match = /^\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(String(value ?? ''));
+  if (!match) return null;
+  const lat = Number(match[1]);
+  const lon = Number(match[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat, lon };
+}
+
 export function isValidFichaDate(value) {
   const text = String(value ?? '').trim();
   if (!text) return false;
@@ -119,6 +129,7 @@ export function fichaValueError(field, value) {
   if (field?.type === 'number' && !isValidFichaNumber(text)) return 'number';
   if (field?.type === 'date' && !isValidFichaDate(text)) return 'date';
   if (field?.type === 'ref' && !(field.options ?? []).includes(text)) return 'ref';
+  if (field?.type === 'coordinates' && !parseCoordinates(text)) return 'coordinates';
   return '';
 }
 

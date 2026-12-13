@@ -1,14 +1,16 @@
-import { fichaFields, fichaValue } from './fichas.js';
+import { fichaFields, fichaValue, parseCoordinates } from './fichas.js';
 
 export const DEFAULT_FICHA_FIGURE = Object.freeze({
   kind: 'bar',
   fieldId: '',
   secondFieldId: '',
   thirdFieldId: '',
+  firstFichaId: '',
+  secondFichaId: '',
   top: 8
 });
 
-const KINDS = ['bar', 'timeline', 'waffle', 'tree', 'sankey'];
+const KINDS = ['bar', 'timeline', 'waffle', 'tree', 'sankey', 'map', 'compare'];
 
 export function normaliseFichaFigure(raw = {}) {
   return {
@@ -16,6 +18,8 @@ export function normaliseFichaFigure(raw = {}) {
     fieldId: typeof raw?.fieldId === 'string' ? raw.fieldId : '',
     secondFieldId: typeof raw?.secondFieldId === 'string' ? raw.secondFieldId : '',
     thirdFieldId: typeof raw?.thirdFieldId === 'string' ? raw.thirdFieldId : '',
+    firstFichaId: typeof raw?.firstFichaId === 'string' ? raw.firstFichaId : '',
+    secondFichaId: typeof raw?.secondFichaId === 'string' ? raw.secondFichaId : '',
     top: Math.max(1, Math.min(30, Math.round(Number(raw?.top) || 8)))
   };
 }
@@ -103,8 +107,14 @@ export function fichaFigureData(project, config = {}) {
   const thirdField = fields.find((item) => item.id === figure.thirdFieldId) ?? null;
   const empty = {
     figure, field: null, secondField: null, thirdField: null, bars: [], years: [],
-    groups: [], cells: [], tree: [], network: null, total: records.length
+    groups: [], cells: [], tree: [], network: null, points: [], compare: null, total: records.length
   };
+  if (figure.kind === 'compare') {
+    const all = Object.values(project?.fichas ?? {});
+    const first = project?.fichas?.[figure.firstFichaId] ?? all[0] ?? null;
+    const second = project?.fichas?.[figure.secondFichaId] ?? all.find((record) => record.id !== first?.id) ?? null;
+    return { ...empty, compare: first && second ? { first, second } : null };
+  }
   if (!field) return empty;
 
   const counts = new Map();
@@ -129,6 +139,20 @@ export function fichaFigureData(project, config = {}) {
   if (figure.kind === 'waffle') {
     const groups = topGroups(counts, Math.min(figure.top, 7), itemsByValue);
     return { ...empty, field, secondField, groups, cells: waffleCells(groups) };
+  }
+
+  if (figure.kind === 'map') {
+    const points = new Map();
+    for (const record of records) {
+      const coord = parseCoordinates(fichaValue(record, field));
+      if (!coord) continue;
+      const key = `${coord.lat},${coord.lon}`;
+      if (!points.has(key)) points.set(key, { lat: coord.lat, lon: coord.lon, count: 0, items: [] });
+      const point = points.get(key);
+      point.count += 1;
+      point.items.push(record.id);
+    }
+    return { ...empty, field, points: [...points.values()].sort((a, b) => b.count - a.count) };
   }
 
   if (figure.kind === 'tree' || figure.kind === 'sankey') {

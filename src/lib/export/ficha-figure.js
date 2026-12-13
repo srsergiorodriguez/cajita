@@ -1,6 +1,7 @@
 import { dendrogramLayout, fichaFigureColors, fichaFigureData, timelineLayout } from '../domain/ficha-figure.js';
 import { fichaDetailView } from '../domain/ficha-detail.js';
 import { fichaDetailHtml } from './ficha-detail-html.js';
+import { WORLD_MAP_PATH, WORLD_MAP_VIEWBOX } from '../domain/world-map.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -45,6 +46,15 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
     return `<div class="ficha-figure-wrap" data-ficha-figure>${html}<dialog class="ficha-dialog" data-ficha-figure-dialog><div class="ficha-dialog-card"><button type="button" class="ficha-dialog-close" data-ficha-figure-close aria-label="${es ? 'cerrar' : 'close'}">×</button><div data-ficha-group-view><h2 data-ficha-group-title></h2><div class="ficha-group-grid" data-ficha-group-body></div></div><div data-ficha-group-detail hidden><button type="button" class="ficha-group-back" data-ficha-group-back>${es ? '← volver' : '← back'}</button><div data-ficha-group-detail-body></div></div></div></dialog><script type="application/json" data-ficha-figure-payload>${JSON.stringify(groups).replace(/</g, '\\u003c')}</script></div>`;
   };
 
+  if (data.figure.kind === 'compare') {
+    if (!data.compare) return `<div class="ficha-figure ficha-figure--empty"><p>${es ? 'Elige dos fichas para comparar.' : 'Choose two fichas to compare.'}</p></div>`;
+    const firstImage = fichaDetailView(project, data.compare.first).images[0];
+    const secondImage = fichaDetailView(project, data.compare.second).images[0];
+    if (!firstImage || !secondImage) return `<div class="ficha-figure ficha-figure--empty"><p>${es ? 'Las dos fichas necesitan imagen.' : 'Both fichas need an image.'}</p></div>`;
+    const first = options?.assetHref ? options.assetHref(project, page, firstImage) : '';
+    const second = options?.assetHref ? options.assetHref(project, page, secondImage) : '';
+    return `<div class="ficha-figure-wrap" data-ficha-figure><div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(data.compare.first.label)} / ${escapeHtml(data.compare.second.label)}</p><div class="ficha-compare" data-ficha-compare><img class="ficha-compare-base" src="${escapeHtml(second)}" alt="${escapeHtml(data.compare.second.label)}" /><img class="ficha-compare-clip" src="${escapeHtml(first)}" alt="${escapeHtml(data.compare.first.label)}" /><span class="ficha-compare-line"></span><span class="ficha-compare-label left">${escapeHtml(data.compare.first.label)}</span><span class="ficha-compare-label right">${escapeHtml(data.compare.second.label)}</span><input type="range" min="0" max="100" value="50" data-ficha-compare-range aria-label="${es ? 'comparar imágenes' : 'compare images'}" /></div></div></div>`;
+  }
   if (!data.field) {
     return `<div class="ficha-figure ficha-figure--empty"><p>${es ? 'Elige un campo para la visualización.' : 'Choose a field for the visualization.'}</p></div>`;
   }
@@ -54,6 +64,20 @@ export function fichaFigureHtml(project, element, options = null, page = null) {
     const groupIndexes = data.groups.map((group) => groupFor(group.label, group.items));
     return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><div class="ficha-waffle">${data.cells.map((group) => `<button type="button" class="ficha-waffle-cell" data-ficha-interactive data-ficha-group="${groupIndexes[group]}" style="background:${escapeHtml(colorAt(group))}"></button>`).join('')}</div><div class="ficha-legend">${data.groups.map((group, index) => `<button type="button" class="ficha-legend-item" data-ficha-interactive data-ficha-group="${groupIndexes[index]}"><i style="background:${escapeHtml(colorAt(index))}"></i>${escapeHtml(group.label)} <b>${group.count}</b></button>`).join('')}</div></div>`);
   }
+
+  if (data.figure.kind === 'map') {
+    if (!data.points.length) return `<div class="ficha-figure ficha-figure--empty"><p>${es ? 'Sin coordenadas válidas.' : 'No valid coordinates.'}</p></div>`;
+    const indexes = data.points.map((point) => groupFor(`${point.lat}, ${point.lon}`, point.items));
+    const markers = data.points.map((point, index) => {
+      const x = ((point.lon + 180) / 360) * 1000;
+      const y = ((90 - point.lat) / 180) * 500;
+      const radius = 6 + Math.min(12, Math.sqrt(point.count) * 3);
+      return `<g class="ficha-map-point" role="button" tabindex="0" data-ficha-interactive data-ficha-group="${indexes[index]}"><circle cx="${x}" cy="${y}" r="${radius}" fill="${escapeHtml(accent)}" stroke="var(--ficha-bg)" stroke-width="2"><title>${escapeHtml(point.lat)}, ${escapeHtml(point.lon)} · ${point.count}</title></circle></g>`;
+    }).join('');
+    return wrap(`<div class="ficha-figure" style="--ficha-fill:${escapeHtml(accent)}"><p class="ficha-figure-title">${escapeHtml(title)}</p><svg class="ficha-figure-map" viewBox="${WORLD_MAP_VIEWBOX}" preserveAspectRatio="xMidYMid meet"><path d="${WORLD_MAP_PATH}" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-opacity=".3" stroke-width=".7" />${markers}</svg></div>`);
+  }
+
+
 
   if (data.figure.kind === 'tree') {
     if (!data.secondField || !data.tree.length) return `<div class="ficha-figure ficha-figure--empty"><p>${es ? 'Elige dos campos para el árbol.' : 'Choose two fields for the tree.'}</p></div>`;

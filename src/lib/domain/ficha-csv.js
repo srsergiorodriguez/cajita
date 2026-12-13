@@ -218,6 +218,8 @@ export function validateFichaCsv(project, text, { mode = 'create' } = {}) {
         errors.push({ line, column: field.key, message: `«${value}» no es una fecha válida.` });
       } else if (valueError === 'ref') {
         errors.push({ line, column: field.key, message: `«${value}» no es una opción válida.` });
+      } else if (valueError === 'coordinates') {
+        errors.push({ line, column: field.key, message: `«${value}» no es una coordenada válida (latitud, longitud).` });
       }
       values[field.id] = value;
     }

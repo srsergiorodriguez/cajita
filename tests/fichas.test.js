@@ -6,7 +6,8 @@ import {
   createFichaField,
   createFichaRecord,
   fichaCardRows,
-  nextFichaCode
+  nextFichaCode,
+  parseCoordinates
 } from '../src/lib/domain/fichas.js';
 
 function fixture() {
@@ -86,5 +87,11 @@ describe('ficha model', () => {
     expect(nextFichaCode({ a: { code: 'OBJ-009' }, b: { code: 'OBJ-003' } })).toBe(
       'OBJ-010'
     );
+  });
+
+  it('parses latitude, longitude values', () => {
+    expect(parseCoordinates('4.65, -74.05')).toEqual({ lat: 4.65, lon: -74.05 });
+    expect(parseCoordinates('91, 0')).toBeNull();
+    expect(parseCoordinates('x')).toBeNull();
   });
 });

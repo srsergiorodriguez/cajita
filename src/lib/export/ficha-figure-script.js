@@ -1,5 +1,6 @@
 export const FICHA_FIGURE_SCRIPT = `(function(){
   function init(root){
+    root.addEventListener('input',function(event){var range=event.target.closest('[data-ficha-compare-range]');if(!range)return;var compare=range.closest('[data-ficha-compare]');if(compare)compare.style.setProperty('--compare',range.value+'%');});
     var dialog=root.querySelector('[data-ficha-figure-dialog]');
     var payload=root.querySelector('[data-ficha-figure-payload]');
     if(!dialog||!payload)return;

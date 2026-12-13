@@ -3,6 +3,9 @@
   import { fichaFigureHtml } from '../../lib/export/ficha-figure.js';
   import { fontStack } from '../../lib/domain/elements.js';
   import { resolveFichaStyle } from '../../lib/domain/ficha-style.js';
+  import { fichaFigureData } from '../../lib/domain/ficha-figure.js';
+  import { fichaDetailView } from '../../lib/domain/ficha-detail.js';
+  import { assetUrl } from '../../lib/state/asset-urls.svelte.js';
   import { FICHA_FIGURE_CSS } from '../../lib/export/ficha-figure-css.js';
 
   let { project, element } = $props();
@@ -12,7 +15,23 @@
   let groupIds = $state([]);
   const style = $derived(resolveFichaStyle(project));
   const vars = $derived(`--ficha-bg:${style.background};--ficha-ink:${style.ink};--ficha-accent:${style.accent};--ficha-border:${style.borderWidth}px;--ficha-radius:${style.radius}px;--ficha-heading:${fontStack(project, style.headingFont)};--ficha-body:${fontStack(project, style.bodyFont)}`);
-  const html = $derived(fichaFigureHtml(project, element, { preview: true, editor: true }));
+  const data = $derived(fichaFigureData(project, element.figure));
+  let assetMap = $state({});
+  $effect(() => {
+    const ids = [];
+    if (data.compare) {
+      for (const record of [data.compare.first, data.compare.second]) {
+        const image = fichaDetailView(project, record).images[0];
+        if (image) ids.push(image.id);
+      }
+    }
+    let cancelled = false;
+    Promise.all(ids.map(async (id) => [id, await assetUrl(project.id, id)])).then((entries) => {
+      if (!cancelled) assetMap = Object.fromEntries(entries);
+    });
+    return () => { cancelled = true; };
+  });
+  const html = $derived(fichaFigureHtml(project, element, { preview: true, editor: true, assetHref: (_project, _page, asset) => assetMap[asset.id] ?? '' }));
 
   function activate(target) {
     const node = target?.closest?.('[data-ficha-group]');
@@ -35,6 +54,11 @@
         activate(event.target);
       }
     };
+    const input = (event) => {
+      const range = event.target.closest('[data-ficha-compare-range]');
+      if (!range) return;
+      range.closest('[data-ficha-compare]')?.style.setProperty('--compare', `${range.value}%`);
+    };
     const keydown = (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       if (!event.target.closest('[data-ficha-group]')) return;
@@ -43,6 +67,7 @@
     };
     node.addEventListener('click', click);
     node.addEventListener('keydown', keydown);
+    node.addEventListener('input', input);
     return { destroy() { node.removeEventListener('click', click); node.removeEventListener('keydown', keydown); } };
   }
 </script>

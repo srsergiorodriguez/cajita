@@ -531,19 +531,36 @@
           { value: 'timeline', label: t('ficha.figureTimeline') },
           { value: 'waffle', label: t('ficha.figureWaffle') },
           { value: 'tree', label: t('ficha.figureTree') },
-          { value: 'sankey', label: t('ficha.figureSankey') }
+          { value: 'sankey', label: t('ficha.figureSankey') },
+          { value: 'map', label: t('ficha.figureMap') },
+          { value: 'compare', label: t('ficha.figureCompare') }
         ]}
         onchange={(kind) => setField('figure', { ...(element.figure ?? {}), kind })}
       />
-      <Select
-        label={t('ficha.figureField')}
-        value={element.figure?.fieldId ?? ''}
-        options={[
-          { value: '', label: t('ficha.figureChooseField') },
-          ...fichaFields(session.project).map((field) => ({ value: field.id, label: field.label || field.key }))
-        ]}
-        onchange={(fieldId) => setField('figure', { ...(element.figure ?? {}), fieldId })}
-      />
+      {#if element.figure?.kind === 'compare'}
+        <Select
+          label={t('ficha.figureFirstFicha')}
+          value={element.figure?.firstFichaId ?? ''}
+          options={[{ value: '', label: t('ficha.figureChooseFicha') }, ...Object.values(session.project?.fichas ?? {}).map((record) => ({ value: record.id, label: `${record.code} · ${record.label}` }))]}
+          onchange={(firstFichaId) => setField('figure', { ...(element.figure ?? {}), firstFichaId })}
+        />
+        <Select
+          label={t('ficha.figureSecondFicha')}
+          value={element.figure?.secondFichaId ?? ''}
+          options={[{ value: '', label: t('ficha.figureChooseFicha') }, ...Object.values(session.project?.fichas ?? {}).filter((record) => record.id !== element.figure?.firstFichaId).map((record) => ({ value: record.id, label: `${record.code} · ${record.label}` }))]}
+          onchange={(secondFichaId) => setField('figure', { ...(element.figure ?? {}), secondFichaId })}
+        />
+      {:else}
+        <Select
+          label={t('ficha.figureField')}
+          value={element.figure?.fieldId ?? ''}
+          options={[
+            { value: '', label: t('ficha.figureChooseField') },
+            ...fichaFields(session.project).map((field) => ({ value: field.id, label: field.label || field.key }))
+          ]}
+          onchange={(fieldId) => setField('figure', { ...(element.figure ?? {}), fieldId })}
+        />
+      {/if}
       {#if ['tree', 'sankey', 'network'].includes(element.figure?.kind)}
         <Select
           label={t('ficha.figureSecondField')}
@@ -568,7 +585,7 @@
           onchange={(thirdFieldId) => setField('figure', { ...(element.figure ?? {}), thirdFieldId })}
         />
       {/if}
-      {#if element.figure?.kind !== 'timeline'}
+      {#if !['timeline', 'map', 'compare'].includes(element.figure?.kind)}
         <Field label={t('ficha.figureTop')} type="number" min="1" max="30" value={element.figure?.top ?? 8} oninput={(event) => setField('figure', { ...(element.figure ?? {}), top: Number(event.currentTarget.value) })} />
       {/if}
     </Section>

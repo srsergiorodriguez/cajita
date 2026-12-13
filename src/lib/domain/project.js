@@ -14,7 +14,7 @@ import { normalisePalette } from './model.js';
 import { normaliseFichaStyle, DEFAULT_FICHA_STYLE } from './ficha-style.js';
 import { normaliseFichaCollection } from './ficha-collection.js';
 import { COMPOSITION_CHILD_TYPES, compositionFrameLimit, normaliseComposition } from './composition.js';
-import { FICHA_LIMITS, fichaFieldErrors, isSafeFichaUrl } from './fichas.js';
+import { FICHA_LIMITS, fichaFieldErrors, isSafeFichaUrl, parseCoordinates } from './fichas.js';
 
 const BUILTIN_FONTS = new Set(BUILTIN_FONT_LIST.map((font) => font.id));
 
@@ -808,6 +808,8 @@ export function validateProject(project) {
             push(errors, `${path}.values.${field.id}`, 'must be a date');
           } else if (field.type === 'ref' && text && !(field.options ?? []).includes(text)) {
             push(errors, `${path}.values.${field.id}`, 'must be a known option');
+          } else if (field.type === 'coordinates' && text && !parseCoordinates(text)) {
+            push(errors, `${path}.values.${field.id}`, 'must be latitude, longitude');
           }
           if (text.length > FICHA_LIMITS.textLength) {
             push(errors, `${path}.values.${field.id}`, 'is too long');
